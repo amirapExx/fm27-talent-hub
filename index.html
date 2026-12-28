@@ -1,0 +1,2847 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM27 Talent Hub — Squad Analyzer, Wonderkids & Academies</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0d1117;color:#e8ecf3}
+header{padding:34px 20px 6px;text-align:center}h1{margin:0;font-size:34px}h1 span{color:#3fb950}
+.sub{color:#8b94a7;margin-top:8px;font-size:15px;max-width:760px;margin-inline:auto;line-height:1.5}
+.hero{background:linear-gradient(150deg,#12351f,#161b22 60%);border:1px solid #238636;border-radius:18px;max-width:900px;margin:20px auto;padding:26px;text-align:center}
+.hero h2{margin:0 0 8px;font-size:26px}.hero p{color:#c9d1e0;line-height:1.6;margin:6px 0}
+.drop{border:2px dashed #3fb950;border-radius:14px;padding:30px 16px;margin:16px 0;cursor:pointer;background:#0d111766}
+.drop:hover{background:#23863622}.drop b{font-size:18px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.tabs button{background:#161b22;color:#c9d1e0;border:1px solid #30363d;padding:10px 20px;border-radius:999px;cursor:pointer;font-size:15px}
+.tabs button.on{background:#238636;color:#fff;border-color:#238636}
+.bar{position:sticky;top:0;background:#0d1117ee;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:5}
+.bar input,.bar select,.form input,.form select,td input,td select{background:#161b22;color:#e8ecf3;border:1px solid #30363d;border-radius:8px;padding:9px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:16px;max-width:1200px;margin:auto}
+.card{background:linear-gradient(160deg,#161b22,#11161d);border:1px solid #30363d;border-radius:14px;padding:16px}
+.card:hover{border-color:#3fb950}.name{font-weight:700;font-size:17px}.club{color:#8b94a7;font-size:13px;margin-top:2px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#21262d;border:1px solid #30363d;border-radius:999px;padding:3px 10px;font-size:12px;color:#c9d1e0}
+.chip.bad{background:#4a1616;border-color:#f85149;color:#ffb4ae}.chip.warn{background:#4a3a10;border-color:#d4a017;color:#ffe1a8}
+.chip.good{background:#12351f;border-color:#238636;color:#a8e6b8}
+.wrap{max-width:900px;margin:auto;padding:0 16px 20px}
+table{width:100%;border-collapse:collapse;margin:14px 0}td,th{padding:6px;text-align:left}td input{width:100%}
+.btn{background:#238636;color:#fff;border:none;border-radius:10px;padding:12px 26px;cursor:pointer;font-weight:800;font-size:16px}
+.btn2{background:#21262d;color:#e8ecf3;border:1px solid #30363d;border-radius:10px;padding:10px 18px;cursor:pointer}
+.del{background:none;border:none;color:#f85149;cursor:pointer;font-size:16px}
+.form{max-width:760px;margin:10px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+footer{text-align:center;color:#8b94a7;font-size:13px;padding:24px;line-height:1.6}
+.empty{text-align:center;color:#8b94a7;padding:40px}
+.depth{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.dcard{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:12px;text-align:center}
+.dcard b{font-size:22px}.dcard.bad{border-color:#f85149}.dcard.warn{border-color:#d4a017}.dcard.good{border-color:#238636}
+h3{margin:26px 0 6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.controls select{background:#161b22;color:#e8ecf3;border:1px solid #30363d;border-radius:8px;padding:10px 12px;font-size:14px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.bar-row .lbl{width:130px;color:#8b94a7}.bar-track{flex:1;background:#21262d;border-radius:6px;height:16px;overflow:hidden}
+.bar-fill{height:100%;background:#3fb950;border-radius:6px}
+.verdict{font-weight:800}.health{font-size:44px;font-weight:900}
+td input[type=number]{width:64px}.small{color:#8b94a7;font-size:13px;line-height:1.6}
+</style></head><body>
+<header><h1>⚽ FM27 <span>Talent Hub</span></h1>
+<div class="sub">Drop in a screenshot of your squad — get told exactly where you're weak, who to sell, and who to sign. Plus FM27 wonderkids and academy talents.</div></header>
+
+<div class="tabs">
+<button id="t0" class="on" onclick="tab(0)">🔍 Squad Analyzer</button>
+<button id="t1" onclick="tab(1)">🌟 Wonderkids</button>
+<button id="t2" onclick="tab(2)">🏫 Academy Talents</button>
+<button id="t3" onclick="tab(3)">🎓 My Academy</button></div>
+
+<section id="s0"><div class="wrap">
+<div class="hero"><h2>📸 Screenshot your squad. We'll do the scouting report.</h2>
+<p>Upload your FM27 squad screen and the Analyzer reads your players, finds the positions with <b>no depth</b>, runs a <b>real transfer model</b> on it: position-specific age curves, sell-at-peak timing, wage traps, succession planning — then suggests <b>two contrasting targets</b> for every gap, filtered to what a club at <b>your level</b> could actually sign.</p>
+<div class="drop" id="drop" onclick="document.getElementById('file').click()">
+<b>📷 Drop squad screenshot here, or click to upload</b>
+<div class="small">PNG/JPG from your FM27 squad screen · processed entirely in your browser, nothing is uploaded anywhere</div></div>
+<input type="file" id="file" accept="image/*" style="display:none">
+<div id="ocrStatus" class="small"></div>
+<button class="btn2" onclick="loadDemo()">▶ Try with a demo squad</button>
+</div>
+
+<div class="controls">
+<label class="small">Your club level<br><select id="level" onchange="analyzeIf()">
+<option value="title">🏆 Title contender</option><option value="europe">🇪🇺 European places</option>
+<option value="mid" selected>⚖️ Mid-table</option><option value="relegation">🔥 Relegation fight</option>
+<option value="lower">⬆️ Lower league</option></select></label>
+<label class="small">Formation<br><select id="formation" onchange="analyzeIf()">
+<option>4-3-3</option><option>4-2-3-1</option><option>3-5-2</option><option>4-4-2</option><option>5-3-2</option></select></label>
+<span class="small" id="levelNote"></span></div>
+<h3>Your squad <span class="small">(edit anything OCR got wrong — position & age matter most; wage/value/contract optional but sharpen verdicts)</span></h3>
+<table><thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Wage £k/wk</th><th>Value £m</th><th>Contract yrs</th><th title="Homegrown">HG</th><th></th></tr></thead><tbody id="squadBody"></tbody></table>
+<button class="btn2" onclick="addRow()">+ Add player</button>
+<button class="btn" onclick="analyze()">🔍 Analyze my squad</button>
+<div id="report"></div>
+</div></section>
+
+<section id="s1" style="display:none">
+<div class="bar"><input id="q" placeholder="Search name or club…" oninput="render()">
+<select id="pos" onchange="render()"><option value="">All positions</option></select>
+<select id="val" onchange="render()"><option value="9999">Any value</option>
+<option value="10">Value ≤ £10m (bargains)</option><option value="30">Value ≤ £30m</option><option value="70">Value ≤ £70m</option></select>
+<select id="sort" onchange="render()"><option value="value">Sort: value</option>
+<option value="age">Sort: youngest</option><option value="ca">Sort: current ability</option></select>
+<label style="align-self:center"><input type="checkbox" id="onlyStar" onchange="render()"> ⭐ shortlist</label></div>
+<div class="grid" id="grid"></div></section>
+
+<section id="s2" style="display:none">
+<div class="bar"><select id="acClub" onchange="renderAc()"><option value="">All academies</option></select></div>
+<div class="grid" id="acgrid"></div></section>
+
+<section id="s3" style="display:none">
+<div class="form"><input id="aName" placeholder="Player name"><input id="aAge" type="number" placeholder="Age">
+<select id="aPos"></select>
+<select id="aStage"><option>U18</option><option>U21 / Reserves</option><option>On loan</option><option>First team</option></select>
+<input id="aStars" type="number" min="1" max="5" step="0.5" placeholder="Potential ★ (1-5)">
+<input id="aNote" placeholder="Note / goal">
+<button class="btn" onclick="addAcademy()">+ Add</button></div>
+<div class="grid" id="agrid"></div></section>
+
+<footer>Wonderkid data: FM27 community lists checked 28 Dec 2026 (Football Today 26 Nov 2026; bet365/sortitoutsi CA-PA 11 Nov 2026; FM Scout rev. 3, 14 Dec 2026).
+Values are approximate in-game values at save start, refreshed 28 Dec 2026 against FM27 community lists (allthings.how 23 Nov 2026; FM Workbench 18 Dec 2026) — elite names vary by source, treat as ballpark; CA/PA shown where published, blank where not — nothing invented.<br>
+Academy Talents reworked 28 Dec 2026: 168 prospects & young graduates, 12 per academy — no global superstars, just the next wave (Trey Nyoni, Max Dowman, Lennart Karl…) plus solid mid-level graduates; ages approx Dec 2026, current clubs best-effort. Your squad, shortlist & academy are saved in this browser only.</footer>
+
+<script>
+const DATA=[
+ {
+  "name": "Dennis Seimen",
+  "age": 20,
+  "pos": "GK",
+  "club": "Stuttgart",
+  "valueM": 80,
+  "ca": 132,
+  "pa": "168"
+ },
+ {
+  "name": "Rui Araki",
+  "age": 18,
+  "pos": "GK",
+  "club": "Gamba Osaka",
+  "valueM": 3,
+  "ca": 110,
+  "pa": "-9"
+ },
+ {
+  "name": "Robin Risser",
+  "age": 21,
+  "pos": "GK",
+  "club": "Lens",
+  "valueM": 65,
+  "ca": 140,
+  "pa": "162"
+ },
+ {
+  "name": "Guillaume Restes",
+  "age": 21,
+  "pos": "GK",
+  "club": "Toulouse",
+  "valueM": 50,
+  "ca": 136,
+  "pa": "160"
+ },
+ {
+  "name": "Edoardo Motta",
+  "age": 21,
+  "pos": "GK",
+  "club": "Lazio",
+  "valueM": 13,
+  "ca": 122,
+  "pa": "159"
+ },
+ {
+  "name": "Quenten Attigah",
+  "age": 17,
+  "pos": "GK",
+  "club": "AZ Alkmaar",
+  "valueM": 9,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Nico O'Reilly",
+  "age": 21,
+  "pos": "LB",
+  "club": "Man City",
+  "valueM": 65,
+  "ca": 152,
+  "pa": "175"
+ },
+ {
+  "name": "Lewis Hall",
+  "age": 21,
+  "pos": "LB",
+  "club": "Newcastle",
+  "valueM": 73,
+  "ca": 153,
+  "pa": "170"
+ },
+ {
+  "name": "Saba Kharebashvili",
+  "age": 17,
+  "pos": "LB",
+  "club": "Başakşehir",
+  "valueM": 12,
+  "ca": 110,
+  "pa": "-9"
+ },
+ {
+  "name": "Louis Lemke",
+  "age": 16,
+  "pos": "LB",
+  "club": "Hamburg",
+  "valueM": 18,
+  "ca": 95,
+  "pa": "-85"
+ },
+ {
+  "name": "Mikel Urrestarazu",
+  "age": 17,
+  "pos": "LB",
+  "club": "Athletic Bilbao C",
+  "valueM": 9,
+  "ca": 95,
+  "pa": "-85"
+ },
+ {
+  "name": "Mohanad El Shamy",
+  "age": 17,
+  "pos": "LB",
+  "club": "Al-Ahly",
+  "valueM": 3,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Patrick Dorgu",
+  "age": 21,
+  "pos": "LB",
+  "club": "Man United",
+  "valueM": 38,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Pau Cubarsí",
+  "age": 19,
+  "pos": "CB",
+  "club": "Barcelona",
+  "valueM": 272,
+  "ca": 165,
+  "pa": "185"
+ },
+ {
+  "name": "Jérémy Jacquet",
+  "age": 21,
+  "pos": "CB",
+  "club": "Liverpool",
+  "valueM": 64,
+  "ca": 142,
+  "pa": "182"
+ },
+ {
+  "name": "Luka Vušković",
+  "age": 19,
+  "pos": "CB",
+  "club": "Brighton",
+  "valueM": 62,
+  "ca": 142,
+  "pa": "178"
+ },
+ {
+  "name": "Dean Huijsen",
+  "age": 21,
+  "pos": "CB",
+  "club": "Real Madrid",
+  "valueM": 123,
+  "ca": 151,
+  "pa": "177"
+ },
+ {
+  "name": "Jacobo Ramón",
+  "age": 21,
+  "pos": "CB",
+  "club": "Como",
+  "valueM": 113,
+  "ca": 147,
+  "pa": "169"
+ },
+ {
+  "name": "Axel Koukaba",
+  "age": 16,
+  "pos": "CB",
+  "club": "PSG",
+  "valueM": 13,
+  "ca": 97,
+  "pa": "-9"
+ },
+ {
+  "name": "Pau Navarro",
+  "age": 21,
+  "pos": "CB",
+  "club": "Villarreal",
+  "valueM": 98,
+  "ca": 143,
+  "pa": "165"
+ },
+ {
+  "name": "Matteo Palma",
+  "age": 18,
+  "pos": "CB",
+  "club": "Udinese",
+  "valueM": 60,
+  "ca": 119,
+  "pa": "-9"
+ },
+ {
+  "name": "Ayden Heaven",
+  "age": 19,
+  "pos": "CB",
+  "club": "Man United",
+  "valueM": 38,
+  "ca": 143,
+  "pa": "165"
+ },
+ {
+  "name": "Joane Gadou",
+  "age": 19,
+  "pos": "CB",
+  "club": "Dortmund",
+  "valueM": 49,
+  "ca": 132,
+  "pa": "-9"
+ },
+ {
+  "name": "Giovanni Leoni",
+  "age": 19,
+  "pos": "CB",
+  "club": "Liverpool",
+  "valueM": 38,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Leny Yoro",
+  "age": 20,
+  "pos": "CB",
+  "club": "Man United",
+  "valueM": 47,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Daniel Banjaqui",
+  "age": 18,
+  "pos": "RB",
+  "club": "Benfica",
+  "valueM": 38,
+  "ca": 119,
+  "pa": "-9"
+ },
+ {
+  "name": "Xavi Espart",
+  "age": 19,
+  "pos": "RB",
+  "club": "Barcelona",
+  "valueM": 86,
+  "ca": 136,
+  "pa": "-9"
+ },
+ {
+  "name": "Marco Palestra",
+  "age": 21,
+  "pos": "RB",
+  "club": "Chelsea",
+  "valueM": 61,
+  "ca": 137,
+  "pa": "165"
+ },
+ {
+  "name": "Héctor Fort",
+  "age": 19,
+  "pos": "RB",
+  "club": "Real Sociedad",
+  "valueM": 83,
+  "ca": 130,
+  "pa": "160"
+ },
+ {
+  "name": "Iván Fresneda",
+  "age": 21,
+  "pos": "RB",
+  "club": "Sporting CP",
+  "valueM": 69,
+  "ca": 140,
+  "pa": "158"
+ },
+ {
+  "name": "Alex Freeman",
+  "age": 21,
+  "pos": "RB",
+  "club": "Villarreal",
+  "valueM": 78,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Djibril Ouziad",
+  "age": 17,
+  "pos": "RB",
+  "club": "Le Havre",
+  "valueM": 6,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Jack Hinshelwood",
+  "age": 21,
+  "pos": "RB",
+  "club": "Brighton",
+  "valueM": 54,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Ayyoub Bouaddi",
+  "age": 18,
+  "pos": "DM",
+  "club": "Man City",
+  "valueM": 67,
+  "ca": 143,
+  "pa": "-10"
+ },
+ {
+  "name": "João Neves",
+  "age": 21,
+  "pos": "DM",
+  "club": "PSG",
+  "valueM": 200,
+  "ca": 164,
+  "pa": "174"
+ },
+ {
+  "name": "Warren Zaïre-Emery",
+  "age": 20,
+  "pos": "DM",
+  "club": "PSG",
+  "valueM": 118,
+  "ca": 154,
+  "pa": "-95"
+ },
+ {
+  "name": "Reggie Walsh",
+  "age": 17,
+  "pos": "DM",
+  "club": "Wigan (loan)",
+  "valueM": 19,
+  "ca": 112,
+  "pa": "-95"
+ },
+ {
+  "name": "Ze Lucas",
+  "age": 18,
+  "pos": "DM",
+  "club": "Cruzeiro",
+  "valueM": 24,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Jorthy Mokio",
+  "age": 18,
+  "pos": "DM",
+  "club": "Ajax",
+  "valueM": 88,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Nathan De Cat",
+  "age": 17,
+  "pos": "DM",
+  "club": "Hoffenheim",
+  "valueM": 52,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Kennet Eichhorn",
+  "age": 16,
+  "pos": "DM",
+  "club": "Leverkusen",
+  "valueM": 44,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Marc Bernal",
+  "age": 19,
+  "pos": "DM",
+  "club": "Barcelona",
+  "valueM": 45,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Chema Andrés",
+  "age": 21,
+  "pos": "DM",
+  "club": "Brighton",
+  "valueM": 48,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Dario Essugo",
+  "age": 21,
+  "pos": "DM",
+  "club": "Strasbourg (loan)",
+  "valueM": 25,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Stefan Džodić",
+  "age": 21,
+  "pos": "DM",
+  "club": "Almería",
+  "valueM": 18,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Kobbie Mainoo",
+  "age": 21,
+  "pos": "CM",
+  "club": "Man United",
+  "valueM": 77,
+  "ca": 151,
+  "pa": "177"
+ },
+ {
+  "name": "Johan Manzambi",
+  "age": 20,
+  "pos": "CM",
+  "club": "Aston Villa",
+  "valueM": 70,
+  "ca": 148,
+  "pa": "172"
+ },
+ {
+  "name": "Lucas Bergvall",
+  "age": 20,
+  "pos": "CM",
+  "club": "Tottenham",
+  "valueM": 63,
+  "ca": 140,
+  "pa": "171"
+ },
+ {
+  "name": "Archie Gray",
+  "age": 20,
+  "pos": "CM",
+  "club": "Tottenham",
+  "valueM": 56,
+  "ca": 139,
+  "pa": "170"
+ },
+ {
+  "name": "Tom Bischof",
+  "age": 21,
+  "pos": "CM",
+  "club": "Bayern Munich",
+  "valueM": 63,
+  "ca": 148,
+  "pa": "170"
+ },
+ {
+  "name": "Gavi",
+  "age": 21,
+  "pos": "CM",
+  "club": "Barcelona",
+  "valueM": 123,
+  "ca": 155,
+  "pa": "170"
+ },
+ {
+  "name": "Victor Froholdt",
+  "age": 20,
+  "pos": "CM",
+  "club": "Porto",
+  "valueM": 73,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Assan Ouédraogo",
+  "age": 20,
+  "pos": "CM",
+  "club": "RB Leipzig",
+  "valueM": 69,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Josh King",
+  "age": 19,
+  "pos": "CM",
+  "club": "Fulham",
+  "valueM": 52,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Thiago Pitarch",
+  "age": 18,
+  "pos": "CM",
+  "club": "Real Madrid",
+  "valueM": 35,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Carlos Macià",
+  "age": 17,
+  "pos": "CM",
+  "club": "Villarreal",
+  "valueM": 65,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Noah Sadiki",
+  "age": 21,
+  "pos": "CM",
+  "club": "Sunderland",
+  "valueM": 47,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Max Dowman",
+  "age": 16,
+  "pos": "AM",
+  "club": "Arsenal",
+  "valueM": 32,
+  "ca": null,
+  "pa": "-10"
+ },
+ {
+  "name": "Arda Güler",
+  "age": 21,
+  "pos": "AM",
+  "club": "Real Madrid",
+  "valueM": 148,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Nico Paz",
+  "age": 21,
+  "pos": "AM",
+  "club": "Como",
+  "valueM": 93,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Rodrigo Mora",
+  "age": 19,
+  "pos": "AM",
+  "club": "Roma",
+  "valueM": 172,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Luca Williams-Barnett",
+  "age": 17,
+  "pos": "AM",
+  "club": "Tottenham",
+  "valueM": 11,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Mahdi Nicoll-Jazuli",
+  "age": 16,
+  "pos": "AM",
+  "club": "Chelsea",
+  "valueM": 11,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Konstantinos Karetsas",
+  "age": 18,
+  "pos": "AM",
+  "club": "Dortmund",
+  "valueM": 108,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Ibrahim Maza",
+  "age": 20,
+  "pos": "AM",
+  "club": "Leverkusen",
+  "valueM": 83,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Can Uzun",
+  "age": 20,
+  "pos": "AM",
+  "club": "Frankfurt",
+  "valueM": 64,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Abdellah Ouazane",
+  "age": 17,
+  "pos": "AM",
+  "club": "Ajax",
+  "valueM": 42,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Gilberto Mora",
+  "age": 17,
+  "pos": "AM",
+  "club": "Tijuana",
+  "valueM": 14,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Cavan Sullivan",
+  "age": 16,
+  "pos": "AM",
+  "club": "Philadelphia Union",
+  "valueM": 0,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Yan Diomande",
+  "age": 19,
+  "pos": "LW",
+  "club": "Real Madrid",
+  "valueM": 123,
+  "ca": 156,
+  "pa": "185"
+ },
+ {
+  "name": "Rio Ngumoha",
+  "age": 17,
+  "pos": "LW",
+  "club": "Liverpool",
+  "valueM": 45,
+  "ca": 135,
+  "pa": "-95"
+ },
+ {
+  "name": "Antonio Nusa",
+  "age": 21,
+  "pos": "LW",
+  "club": "RB Leipzig",
+  "valueM": 86,
+  "ca": 148,
+  "pa": "168"
+ },
+ {
+  "name": "Jamie Gittens",
+  "age": 21,
+  "pos": "LW",
+  "club": "Chelsea",
+  "valueM": 66,
+  "ca": 139,
+  "pa": "168"
+ },
+ {
+  "name": "Jeremy Monga",
+  "age": 17,
+  "pos": "LW",
+  "club": "Swansea (loan)",
+  "valueM": 19,
+  "ca": 113,
+  "pa": "-9"
+ },
+ {
+  "name": "Eduardo Conceição",
+  "age": 16,
+  "pos": "LW",
+  "club": "Palmeiras",
+  "valueM": 3,
+  "ca": 80,
+  "pa": "-9"
+ },
+ {
+  "name": "Said El Mala",
+  "age": 19,
+  "pos": "LW",
+  "club": "FC Köln",
+  "valueM": 68,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Mikey Moore",
+  "age": 18,
+  "pos": "LW",
+  "club": "FC Köln (loan)",
+  "valueM": 29,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Malick Fofana",
+  "age": 21,
+  "pos": "LW",
+  "club": "Sunderland",
+  "valueM": 55,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Assane Diao",
+  "age": 20,
+  "pos": "LW",
+  "club": "Como",
+  "valueM": 77,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Jean-Mattéo Bahoya",
+  "age": 21,
+  "pos": "LW",
+  "club": "Leeds (loan)",
+  "valueM": 22,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Kerim Alajbegović",
+  "age": 18,
+  "pos": "LW",
+  "club": "Juventus",
+  "valueM": 73,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Lamine Yamal",
+  "age": 19,
+  "pos": "RW",
+  "club": "Barcelona",
+  "valueM": 99,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Estêvão",
+  "age": 19,
+  "pos": "RW",
+  "club": "Chelsea",
+  "valueM": 68,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Désiré Doué",
+  "age": 21,
+  "pos": "RW",
+  "club": "PSG",
+  "valueM": 251,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Gianluca Prestianni",
+  "age": 20,
+  "pos": "RW",
+  "club": "Benfica",
+  "valueM": 98,
+  "ca": 150,
+  "pa": "172"
+ },
+ {
+  "name": "Kenan Yıldız",
+  "age": 21,
+  "pos": "RW",
+  "club": "Juventus",
+  "valueM": 112,
+  "ca": 158,
+  "pa": "170"
+ },
+ {
+  "name": "Geovany Quenda",
+  "age": 19,
+  "pos": "RW",
+  "club": "Chelsea",
+  "valueM": 61,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Franco Mastantuono",
+  "age": 18,
+  "pos": "RW",
+  "club": "Fiorentina (loan)",
+  "valueM": 122,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Yankuba Minteh",
+  "age": 21,
+  "pos": "RW",
+  "club": "Brighton",
+  "valueM": 72,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Lennart Karl",
+  "age": 18,
+  "pos": "RW",
+  "club": "Bayern Munich",
+  "valueM": 43,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Roony Bardghji",
+  "age": 20,
+  "pos": "RW",
+  "club": "Barcelona",
+  "valueM": 42,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Tyler Dibling",
+  "age": 20,
+  "pos": "RW",
+  "club": "Everton",
+  "valueM": 62,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Harry Gray",
+  "age": 17,
+  "pos": "RW",
+  "club": "Sheffield Wed (loan)",
+  "valueM": 14,
+  "ca": 115,
+  "pa": "-9"
+ },
+ {
+  "name": "Francesco Pio Esposito",
+  "age": 21,
+  "pos": "ST",
+  "club": "Inter",
+  "valueM": 82,
+  "ca": 149,
+  "pa": "172"
+ },
+ {
+  "name": "Endrick",
+  "age": 19,
+  "pos": "ST",
+  "club": "Real Madrid",
+  "valueM": 123,
+  "ca": 142,
+  "pa": "-9"
+ },
+ {
+  "name": "Eli Junior Kroupi",
+  "age": 20,
+  "pos": "ST",
+  "club": "Bournemouth",
+  "valueM": 65,
+  "ca": 138,
+  "pa": "-9"
+ },
+ {
+  "name": "Mathys Tel",
+  "age": 21,
+  "pos": "ST",
+  "club": "Tottenham",
+  "valueM": 54,
+  "ca": 141,
+  "pa": "164"
+ },
+ {
+  "name": "Carlos Espí",
+  "age": 20,
+  "pos": "ST",
+  "club": "Real Madrid",
+  "valueM": 85,
+  "ca": 143,
+  "pa": "163"
+ },
+ {
+  "name": "Christian Kofane",
+  "age": 19,
+  "pos": "ST",
+  "club": "Leverkusen",
+  "valueM": 77,
+  "ca": 136,
+  "pa": "162"
+ },
+ {
+  "name": "Dastan Satpayev",
+  "age": 17,
+  "pos": "ST",
+  "club": "Burnley (loan)",
+  "valueM": 26,
+  "ca": 125,
+  "pa": "-9"
+ },
+ {
+  "name": "Brian Madjo",
+  "age": 17,
+  "pos": "ST",
+  "club": "Aston Villa",
+  "valueM": 23,
+  "ca": 113,
+  "pa": "-9"
+ },
+ {
+  "name": "Antonio Arena",
+  "age": 17,
+  "pos": "ST",
+  "club": "Roma",
+  "valueM": 19,
+  "ca": 106,
+  "pa": "-9"
+ },
+ {
+  "name": "Laciné Megnan",
+  "age": 16,
+  "pos": "ST",
+  "club": "Montpellier",
+  "valueM": 4,
+  "ca": 98,
+  "pa": "-9"
+ },
+ {
+  "name": "Santiago Castro",
+  "age": 21,
+  "pos": "ST",
+  "club": "Roma",
+  "valueM": 92,
+  "ca": null,
+  "pa": null
+ },
+ {
+  "name": "Vitor Roque",
+  "age": 21,
+  "pos": "ST",
+  "club": "Palmeiras",
+  "valueM": 30,
+  "ca": null,
+  "pa": null
+ }
+], ACAD=[
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Marc Bernal",
+  "pos": "DM",
+  "age": 19,
+  "now": "Barcelona",
+  "note": "Returned from a serious knee injury to become a first-team midfield option"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Gerard Martín",
+  "pos": "LB/CB",
+  "age": 24,
+  "now": "Barcelona",
+  "note": "Solid graduate covering left-back and centre-back"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Toni Fernández",
+  "pos": "AM/RW",
+  "age": 18,
+  "now": "Barcelona",
+  "note": "Gifted technician who debuted at 16, pushing for regular minutes"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Dro Fernández",
+  "pos": "AM",
+  "age": 18,
+  "now": "Paris Saint-Germain",
+  "note": "Left La Masia for PSG in 2026 after debuting in La Liga and Europe"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Jofre Torrents",
+  "pos": "LB",
+  "age": 19,
+  "now": "Ajax",
+  "note": "Attacking left-back sold to Ajax in 2026 after his Barça debut"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Guille Fernández",
+  "pos": "CM",
+  "age": 18,
+  "now": "Barcelona Atlètic",
+  "note": "Highly rated central midfielder progressing through Barça Atlètic"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Juan Hernández",
+  "pos": "AM",
+  "age": 19,
+  "now": "Barcelona",
+  "note": "Versatile playmaker close to permanent first-team promotion"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Xavi Espart",
+  "pos": "RB/DM",
+  "age": 19,
+  "now": "Barcelona",
+  "note": "Versatile defender who debuted in the Champions League"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Héctor Fort",
+  "pos": "RB",
+  "age": 20,
+  "now": "Real Sociedad",
+  "note": "Moved in 2026 with Barça retaining a buy-back, after an Elche loan"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Marc Casadó",
+  "pos": "DM",
+  "age": 23,
+  "now": "Barcelona",
+  "note": "Dependable academy pivot, useful first-team squad player"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Pau Víctor",
+  "pos": "ST",
+  "age": 25,
+  "now": "SC Braga",
+  "note": "Hard-working forward who moved to Braga after breaking through"
+ },
+ {
+  "club": "Barcelona",
+  "academy": "La Masia",
+  "name": "Sergi Domínguez",
+  "pos": "CB",
+  "age": 21,
+  "now": "Dinamo Zagreb",
+  "note": "Debuted under Flick, moved to Dinamo for senior minutes"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Trey Nyoni",
+  "pos": "CM",
+  "age": 19,
+  "now": "Liverpool",
+  "note": "Breakthrough midfielder now starting regularly, long-term deal signed Dec 2026"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Rio Ngumoha",
+  "pos": "LW",
+  "age": 18,
+  "now": "Liverpool",
+  "note": "Explosive winger getting heavy first-team minutes"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Jayden Danns",
+  "pos": "ST",
+  "age": 20,
+  "now": "Liverpool",
+  "note": "Local striker pushing for minutes after injury setbacks"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Lewis Koumas",
+  "pos": "ST",
+  "age": 21,
+  "now": "Liverpool",
+  "note": "Versatile forward integrated after a strong Hull loan"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "James McConnell",
+  "pos": "CM",
+  "age": 22,
+  "now": "Liverpool",
+  "note": "Deep-lying midfielder trusted in cup and league squads"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Will Wright",
+  "pos": "ST",
+  "age": 18,
+  "now": "Liverpool",
+  "note": "Prolific academy striker, UEFA Youth League top scorer"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Kieran Morrison",
+  "pos": "RW",
+  "age": 20,
+  "now": "Sheffield Wednesday (loan)",
+  "note": "Creative attacker gaining senior minutes on loan"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Amara Nallo",
+  "pos": "CB",
+  "age": 20,
+  "now": "Liverpool",
+  "note": "Tall centre-back back from an injury-hit loan"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Ben Gannon-Doak",
+  "pos": "RW",
+  "age": 21,
+  "now": "AFC Bournemouth",
+  "note": "Direct Scotland winger fighting for starts at Bournemouth"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Stefan Bajcetic",
+  "pos": "DM",
+  "age": 22,
+  "now": "RC Celta Fortuna",
+  "note": "Once a breakthrough midfielder, rebuilding in Spain after injuries"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Neco Williams",
+  "pos": "LB",
+  "age": 25,
+  "now": "Nottingham Forest",
+  "note": "Solid Premier League full-back and Wales regular from Kirkby"
+ },
+ {
+  "club": "Liverpool",
+  "academy": "Kirkby Academy",
+  "name": "Sepp van den Berg",
+  "pos": "CB",
+  "age": 25,
+  "now": "Brentford",
+  "note": "Dependable Premier League centre-back from Liverpool's academy"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Max Dowman",
+  "pos": "AM",
+  "age": 16,
+  "now": "Arsenal",
+  "note": "Record-breaking teenage creator already starting cup games"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Ethan Nwaneri",
+  "pos": "AM",
+  "age": 19,
+  "now": "Borussia Dortmund (loan)",
+  "note": "Hale End playmaker testing himself on loan in Germany"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Myles Lewis-Skelly",
+  "pos": "LB/CM",
+  "age": 20,
+  "now": "Arsenal",
+  "note": "Powerful graduate used in midfield and at left-back"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Marli Salmon",
+  "pos": "CB",
+  "age": 17,
+  "now": "Arsenal",
+  "note": "Teenage centre-back who debuted in the Champions League at 16"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Andre Harriman-Annous",
+  "pos": "ST",
+  "age": 19,
+  "now": "Arsenal",
+  "note": "Physical young striker leading the U21 line"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Ismeal Kabia",
+  "pos": "RW",
+  "age": 21,
+  "now": "St Mirren (loan)",
+  "note": "Quick winger gaining Scottish Premiership experience"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Theo Julienne",
+  "pos": "CM",
+  "age": 18,
+  "now": "Arsenal",
+  "note": "Versatile midfielder who made his senior debut in 2026"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Ife Ibrahim",
+  "pos": "DM",
+  "age": 18,
+  "now": "Arsenal",
+  "note": "Composed holding midfielder used in senior cup squads"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Brooke Norton-Cuffy",
+  "pos": "RB",
+  "age": 22,
+  "now": "Hull City",
+  "note": "Athletic right-back back in the Premier League via Genoa"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Omari Hutchinson",
+  "pos": "RW",
+  "age": 23,
+  "now": "AC Milan (loan)",
+  "note": "Left-footed winger impressing on loan in Serie A"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Charlie Patino",
+  "pos": "CM",
+  "age": 23,
+  "now": "VfL Bochum (loan)",
+  "note": "Elegant left-footed midfielder rebuilding in Germany"
+ },
+ {
+  "club": "Arsenal",
+  "academy": "Hale End",
+  "name": "Folarin Balogun",
+  "pos": "ST",
+  "age": 25,
+  "now": "Everton",
+  "note": "Hale End striker back in England after scoring for Monaco"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Josh Acheampong",
+  "pos": "CB",
+  "age": 20,
+  "now": "Chelsea",
+  "note": "Calm Cobham centre-back, regular senior squad option"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Tyrique George",
+  "pos": "LW",
+  "age": 20,
+  "now": "Everton",
+  "note": "Academy Player of the Season sold for regular PL minutes"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Reggie Walsh",
+  "pos": "CM",
+  "age": 18,
+  "now": "Wigan Athletic (loan)",
+  "note": "Teenage midfielder standing out on loan in League One"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Jesse Derry",
+  "pos": "LW",
+  "age": 19,
+  "now": "Sporting CP (loan)",
+  "note": "Tricky winger on a development loan in Lisbon"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Shumaira Mheuka",
+  "pos": "ST",
+  "age": 19,
+  "now": "Celtic (loan)",
+  "note": "Prolific youth striker seeking senior goals in Scotland"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Landon Emenalo",
+  "pos": "LB",
+  "age": 18,
+  "now": "Celtic (loan)",
+  "note": "Attacking left-back developing on loan at Celtic"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Ryan Kavuma-McQueen",
+  "pos": "LW",
+  "age": 17,
+  "now": "Portsmouth (loan)",
+  "note": "Seventeen-year-old winger exciting in the Championship"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Harrison Murray-Campbell",
+  "pos": "CB",
+  "age": 20,
+  "now": "KV Kortrijk (loan)",
+  "note": "Centre-back playing weekly in Belgium"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Leo Castledine",
+  "pos": "AM",
+  "age": 21,
+  "now": "Middlesbrough",
+  "note": "Creative midfielder who left Cobham for Championship football"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Alfie Gilchrist",
+  "pos": "RB",
+  "age": 23,
+  "now": "Leyton Orient",
+  "note": "Academy defender building a senior career"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Lewis Hall",
+  "pos": "LB",
+  "age": 22,
+  "now": "Newcastle United",
+  "note": "Cobham graduate established as a PL left-back"
+ },
+ {
+  "club": "Chelsea",
+  "academy": "Cobham",
+  "name": "Conor Gallagher",
+  "pos": "CM",
+  "age": 26,
+  "now": "Tottenham Hotspur",
+  "note": "Energetic Cobham midfielder back in London"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Nico O'Reilly",
+  "pos": "LB/CM",
+  "age": 21,
+  "now": "Manchester City",
+  "note": "Academy midfielder converted to first-team left-back"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Rico Lewis",
+  "pos": "RB/CM",
+  "age": 22,
+  "now": "Manchester City",
+  "note": "Versatile homegrown defender-midfielder trusted in big games"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Divine Mukasa",
+  "pos": "AM",
+  "age": 19,
+  "now": "West Ham United (loan)",
+  "note": "Highly rated playmaker impressing on loan"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Jaden Heskey",
+  "pos": "CM",
+  "age": 21,
+  "now": "Sheffield Wednesday (loan)",
+  "note": "Composed midfielder back on loan after a strong first spell"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Reigan Heskey",
+  "pos": "LW",
+  "age": 18,
+  "now": "1. FC Köln",
+  "note": "Young winger who left City for Bundesliga football"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Ryan McAidoo",
+  "pos": "RW",
+  "age": 18,
+  "now": "Manchester City",
+  "note": "Rapid winger who scored on his senior FA Cup debut"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Max Alleyne",
+  "pos": "CB",
+  "age": 21,
+  "now": "Burnley (loan)",
+  "note": "Ball-playing centre-back gaining Championship minutes"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Stephen Mfuni",
+  "pos": "CB",
+  "age": 18,
+  "now": "Coventry City (loan)",
+  "note": "Teenage defender and England U21 international"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Jahmai Simpson-Pusey",
+  "pos": "CB",
+  "age": 21,
+  "now": "1. FC Köln",
+  "note": "Academy centre-back who earned a permanent Bundesliga move"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "James McAtee",
+  "pos": "AM",
+  "age": 24,
+  "now": "Nottingham Forest",
+  "note": "Silky attacking midfielder established in the Premier League"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Liam Delap",
+  "pos": "ST",
+  "age": 23,
+  "now": "Nottingham Forest",
+  "note": "Powerful academy striker scoring again in the PL"
+ },
+ {
+  "club": "Manchester City",
+  "academy": "City Football Academy",
+  "name": "Taylor Harwood-Bellis",
+  "pos": "CB",
+  "age": 24,
+  "now": "Aston Villa",
+  "note": "Academy captain now a Premier League centre-back"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Thiago Pitarch",
+  "pos": "CM",
+  "age": 19,
+  "now": "Real Madrid",
+  "note": "Breakout Castilla midfielder graduated to the first team"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Joan Martínez",
+  "pos": "CB",
+  "age": 19,
+  "now": "Real Madrid Castilla",
+  "note": "Highly regarded 2007-born centre-back"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Daniel Yáñez",
+  "pos": "RW",
+  "age": 19,
+  "now": "Real Madrid Castilla",
+  "note": "Left-footed winger, one of La Fábrica's brightest talents"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Diego Aguado",
+  "pos": "LB/CB",
+  "age": 19,
+  "now": "Real Madrid Castilla",
+  "note": "Highly rated young defender, Castilla regular"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Jesús Fortea",
+  "pos": "RB",
+  "age": 19,
+  "now": "Real Madrid Castilla",
+  "note": "Attacking right-back promoted into Castilla"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Jacobo Ramón",
+  "pos": "CB",
+  "age": 21,
+  "now": "Como",
+  "note": "Shining at Como, Madrid hold a buy-back option"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Gonzalo García",
+  "pos": "ST",
+  "age": 22,
+  "now": "Fulham",
+  "note": "Prolific Castilla striker who moved to Fulham"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Víctor Muñoz",
+  "pos": "LW/RW",
+  "age": 23,
+  "now": "Liverpool",
+  "note": "Direct winger who earned a Liverpool move via Osasuna"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Chema Andrés",
+  "pos": "DM",
+  "age": 21,
+  "now": "Brighton",
+  "note": "Tall defensive midfielder who progressed via Stuttgart"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "César Palacios",
+  "pos": "AM",
+  "age": 22,
+  "now": "Fulham",
+  "note": "Technical attacking midfielder sold after starring for Castilla"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Manuel Ángel",
+  "pos": "CM",
+  "age": 22,
+  "now": "Fulham",
+  "note": "Elegant Castilla midfielder who moved to Fulham in 2026"
+ },
+ {
+  "club": "Real Madrid",
+  "academy": "La Fábrica",
+  "name": "Raúl Asencio",
+  "pos": "CB",
+  "age": 23,
+  "now": "Real Madrid",
+  "note": "Solid academy centre-back established in the first team"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Jorthy Mokio",
+  "pos": "DM/CB",
+  "age": 18,
+  "now": "Ajax",
+  "note": "Belgian talent already a first-team regular"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Rayane Bounida",
+  "pos": "AM",
+  "age": 20,
+  "now": "Ajax",
+  "note": "Creative attacking midfielder breaking through"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Mika Godts",
+  "pos": "LW",
+  "age": 21,
+  "now": "Ajax",
+  "note": "Direct Belgian winger, regular Ajax starter"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Aaron Bouwman",
+  "pos": "CB",
+  "age": 19,
+  "now": "Ajax",
+  "note": "Tall centre-back trusted with Eredivisie minutes as a teenager"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Sean Steur",
+  "pos": "CM",
+  "age": 18,
+  "now": "Ajax",
+  "note": "Composed central midfielder fast-tracked to the first team"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Abdellah Ouazane",
+  "pos": "AM/LW",
+  "age": 17,
+  "now": "Ajax",
+  "note": "Debuted at 16 and quickly became a first-team option"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Don-Angelo Konadu",
+  "pos": "ST",
+  "age": 20,
+  "now": "Lommel SK (loan)",
+  "note": "Physical young striker loaned for senior minutes"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Dies Janse",
+  "pos": "CB",
+  "age": 20,
+  "now": "Ajax",
+  "note": "Left-sided centre-back with Eredivisie loan experience"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Gerald Alders",
+  "pos": "RB",
+  "age": 21,
+  "now": "Telstar (loan)",
+  "note": "Academy full-back developing through loans"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Youri Baas",
+  "pos": "CB/LB",
+  "age": 23,
+  "now": "Ajax",
+  "note": "Solid graduate established in Ajax's defence"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Kian Fitz-Jim",
+  "pos": "CM",
+  "age": 23,
+  "now": "Ajax",
+  "note": "Technical midfielder, useful squad player after loans"
+ },
+ {
+  "club": "Ajax",
+  "academy": "De Toekomst",
+  "name": "Kenneth Taylor",
+  "pos": "CM",
+  "age": 24,
+  "now": "Lazio",
+  "note": "Long-serving academy midfielder sold to Lazio in 2026"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "António Silva",
+  "pos": "CB",
+  "age": 23,
+  "now": "Bournemouth",
+  "note": "Portugal international centre-back sold to Bournemouth in 2026"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Tomás Araújo",
+  "pos": "CB/RB",
+  "age": 24,
+  "now": "Benfica",
+  "note": "Established first-team defender from Seixal"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Samuel Soares",
+  "pos": "GK",
+  "age": 24,
+  "now": "Benfica",
+  "note": "Academy goalkeeper competing for the starting spot"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "João Rego",
+  "pos": "AM",
+  "age": 21,
+  "now": "Casa Pia (loan)",
+  "note": "Creative No.10 loaned after Benfica first-team appearances"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Gianluca Prestianni",
+  "pos": "RW/LW",
+  "age": 20,
+  "now": "Benfica",
+  "note": "Argentine dribbler fighting for a starting winger role"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Tiago Gouveia",
+  "pos": "RW",
+  "age": 25,
+  "now": "Gençlerbirliği (loan)",
+  "note": "Solid graduate winger developing through loans"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "José Neto",
+  "pos": "LB",
+  "age": 18,
+  "now": "Benfica",
+  "note": "Teenage left-back in Benfica's European squad"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Daniel Banjaqui",
+  "pos": "RB",
+  "age": 18,
+  "now": "Benfica",
+  "note": "Highly valued teenage right-back breaking through"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Anísio Cabral",
+  "pos": "ST",
+  "age": 18,
+  "now": "Benfica",
+  "note": "Powerful young centre-forward promoted toward the first team"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Gonçalo Moreira",
+  "pos": "AM",
+  "age": 20,
+  "now": "Benfica",
+  "note": "Attacking midfielder progressing from Benfica B"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "João Veloso",
+  "pos": "CM",
+  "age": 21,
+  "now": "Benfica",
+  "note": "Central midfielder pushing for a permanent senior role"
+ },
+ {
+  "club": "Benfica",
+  "academy": "Benfica Campus (Seixal)",
+  "name": "Tiago Freitas",
+  "pos": "CM",
+  "age": 20,
+  "now": "Benfica",
+  "note": "Young midfielder regularly around the first-team squad"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Geovany Quenda",
+  "pos": "RW/LW",
+  "age": 19,
+  "now": "Chelsea",
+  "note": "Record-breaking Sporting winger who joined Chelsea in 2026"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Dário Essugo",
+  "pos": "DM",
+  "age": 21,
+  "now": "Strasbourg (loan)",
+  "note": "Debuted at 16, developing on loan at Strasbourg"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "João Simões",
+  "pos": "CM",
+  "age": 19,
+  "now": "Sporting CP",
+  "note": "Mature 2007-born midfielder already starting senior games"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Flávio Gonçalves",
+  "pos": "LW/AM",
+  "age": 19,
+  "now": "Sporting CP",
+  "note": "Winger promoted permanently after a strong B-team spell"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Salvador Blopa",
+  "pos": "RB/RW",
+  "age": 19,
+  "now": "Sporting CP",
+  "note": "Scored twice on his senior debut in 2025"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Eduardo Felicíssimo",
+  "pos": "DM/CB",
+  "age": 19,
+  "now": "Sporting CP",
+  "note": "Tall defensive talent in the next academy wave"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Eduardo Quaresma",
+  "pos": "CB",
+  "age": 24,
+  "now": "Sporting CP",
+  "note": "Solid academy centre-back, established first-teamer"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Gonçalo Inácio",
+  "pos": "CB",
+  "age": 25,
+  "now": "Sporting CP",
+  "note": "Academy graduate anchoring Sporting's defence"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Rodrigo Ribeiro",
+  "pos": "ST",
+  "age": 21,
+  "now": "FC Augsburg",
+  "note": "Young striker whose Augsburg loan became permanent"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Afonso Moreira",
+  "pos": "LW",
+  "age": 21,
+  "now": "Olympique Lyon",
+  "note": "Direct winger who moved to Lyon after loans"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Mateus Fernandes",
+  "pos": "CM",
+  "age": 22,
+  "now": "West Ham United",
+  "note": "Energetic academy midfielder established in the PL"
+ },
+ {
+  "club": "Sporting CP",
+  "academy": "Cristiano Ronaldo Academy",
+  "name": "Rafael Nel",
+  "pos": "ST",
+  "age": 21,
+  "now": "Sporting CP",
+  "note": "B-team striker pushing for first-team minutes"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Luca Reggiani",
+  "pos": "CB",
+  "age": 18,
+  "now": "Borussia Dortmund",
+  "note": "Teenage Italian centre-back trusted with senior minutes"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Samuele Inácio",
+  "pos": "AM",
+  "age": 18,
+  "now": "Borussia Dortmund",
+  "note": "Creative Italian attacker who broke in at 17"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Mathis Albert",
+  "pos": "LW",
+  "age": 17,
+  "now": "Borussia Dortmund",
+  "note": "Youngest American Bundesliga debutant, direct dribbler"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Kauã Prates",
+  "pos": "LB",
+  "age": 18,
+  "now": "Borussia Dortmund",
+  "note": "Brazilian left-back with a clear first-team pathway"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Jan-Luca Riedl",
+  "pos": "CB",
+  "age": 17,
+  "now": "Borussia Dortmund",
+  "note": "Youth international who debuted in the Revierderby"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Mussa Kaba",
+  "pos": "DM",
+  "age": 18,
+  "now": "Borussia Dortmund",
+  "note": "Tall, physical holding midfielder promoted from Dortmund II"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Filippo Mané",
+  "pos": "CB",
+  "age": 21,
+  "now": "Borussia Dortmund",
+  "note": "Italy youth centre-back providing senior depth"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Almugera Kabar",
+  "pos": "LB",
+  "age": 20,
+  "now": "NEC Nijmegen",
+  "note": "Left-sided defender gaining Eredivisie minutes on loan"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Kjell Wätjen",
+  "pos": "CM",
+  "age": 20,
+  "now": "FC Midtjylland",
+  "note": "Technical midfielder who moved to Denmark for regular football"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Cole Campbell",
+  "pos": "RW",
+  "age": 20,
+  "now": "SV Elversberg",
+  "note": "American winger, useful FM wide option"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Julien Duranville",
+  "pos": "LW",
+  "age": 20,
+  "now": "Olympique Lyon",
+  "note": "Explosive Belgian dribbler restarting after injuries"
+ },
+ {
+  "club": "Borussia Dortmund",
+  "academy": "NLZ Brackel",
+  "name": "Tom Rothe",
+  "pos": "LB",
+  "age": 22,
+  "now": "Union Berlin",
+  "note": "Solid graduate, regular Bundesliga left-back"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Joaquin Seys",
+  "pos": "LB",
+  "age": 21,
+  "now": "Club Brugge",
+  "note": "Homegrown full-back who became a first-team regular"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Jorne Spileers",
+  "pos": "CB",
+  "age": 21,
+  "now": "Club Brugge",
+  "note": "Club NXT centre-back trusted in European squads"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Kyriani Sabbe",
+  "pos": "RB",
+  "age": 21,
+  "now": "Club Brugge",
+  "note": "Attacking homegrown right-back with UCL minutes"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Romeo Vermant",
+  "pos": "ST",
+  "age": 22,
+  "now": "Club Brugge",
+  "note": "Physical academy striker in the senior rotation"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Lynnt Audoor",
+  "pos": "DM",
+  "age": 23,
+  "now": "Club Brugge",
+  "note": "Long-serving academy midfielder, reliable depth"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Tian Nai Koren",
+  "pos": "AM",
+  "age": 17,
+  "now": "Club Brugge",
+  "note": "Slovenian playmaker promoted from Club NXT, senior international"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Argus Vanden Driessche",
+  "pos": "GK",
+  "age": 19,
+  "now": "Club Brugge",
+  "note": "Young goalkeeper tipped as a future starter"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Jessi Da Silva",
+  "pos": "CM",
+  "age": 18,
+  "now": "Club Brugge",
+  "note": "Academy midfielder in the Champions League squad"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Kaye Furo",
+  "pos": "ST",
+  "age": 19,
+  "now": "Brentford",
+  "note": "Tall Belgian striker signed by Brentford in 2026"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Jesse Bisiwu",
+  "pos": "LW",
+  "age": 18,
+  "now": "Barcelona Atlètic",
+  "note": "Left winger who starred for Club NXT before joining Barça"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Chemsdine Talbi",
+  "pos": "RW",
+  "age": 21,
+  "now": "Sunderland",
+  "note": "Morocco international winger developed through Club NXT"
+ },
+ {
+  "club": "Club Brugge",
+  "academy": "Club NXT",
+  "name": "Arne Engels",
+  "pos": "CM",
+  "age": 23,
+  "now": "West Ham United",
+  "note": "Solid graduate midfielder now playing in England"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Valentin Zabransky",
+  "pos": "CB",
+  "age": 19,
+  "now": "RB Salzburg",
+  "note": "Academy centre-back who became a starter via Liefering"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Christian Zawieschitzky",
+  "pos": "GK",
+  "age": 19,
+  "now": "RB Salzburg",
+  "note": "Teenage Austrian goalkeeper playing European football"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Johannes Moser",
+  "pos": "LW",
+  "age": 18,
+  "now": "RB Salzburg",
+  "note": "Austrian left winger promoted to the senior squad"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Enrique Aguilar",
+  "pos": "ST",
+  "age": 19,
+  "now": "RB Salzburg",
+  "note": "Swiss centre-forward progressing through the pathway"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "John Mellberg",
+  "pos": "CB",
+  "age": 20,
+  "now": "RB Salzburg",
+  "note": "Swedish centre-back developing in Salzburg's young defence"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Edmund Baidoo",
+  "pos": "RW",
+  "age": 20,
+  "now": "RB Salzburg",
+  "note": "Quick Ghanaian winger with regular senior involvement"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Karim Konaté",
+  "pos": "ST",
+  "age": 22,
+  "now": "RB Salzburg",
+  "note": "Prolific Ivorian striker, still below global-star level"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Joane Gadou",
+  "pos": "CB",
+  "age": 19,
+  "now": "Borussia Dortmund",
+  "note": "Highly rated French defender sold to Dortmund in 2026"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Jannik Schuster",
+  "pos": "CB",
+  "age": 20,
+  "now": "Brentford",
+  "note": "Austrian centre-back who earned a Premier League move"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Adam Daghim",
+  "pos": "RW",
+  "age": 21,
+  "now": "TSG Hoffenheim",
+  "note": "Danish winger sold to the Bundesliga after a loan"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Kerim Alajbegović",
+  "pos": "LW",
+  "age": 19,
+  "now": "Juventus",
+  "note": "Bosnian winger whose breakthrough earned a big move"
+ },
+ {
+  "club": "RB Salzburg",
+  "academy": "Red Bull Academy / FC Liefering",
+  "name": "Valentin Sulzbacher",
+  "pos": "CM",
+  "age": 21,
+  "now": "Excelsior",
+  "note": "Solid academy midfielder continuing in the Netherlands"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Viggo Gebel",
+  "pos": "AM",
+  "age": 19,
+  "now": "RB Leipzig",
+  "note": "Long-term academy playmaker promoted to the first team"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Samba Konaté",
+  "pos": "ST",
+  "age": 17,
+  "now": "RB Leipzig",
+  "note": "Teenage academy centre-forward fast-tracked to the seniors"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Benno Kaltefleiter",
+  "pos": "DM",
+  "age": 18,
+  "now": "RB Leipzig",
+  "note": "Young German holding midfielder in the senior squad"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Joyeux Masanka Bungi",
+  "pos": "LB",
+  "age": 19,
+  "now": "VfB Stuttgart II",
+  "note": "Belgian academy left-back gaining 3. Liga minutes on loan"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Assan Ouédraogo",
+  "pos": "CM",
+  "age": 20,
+  "now": "RB Leipzig",
+  "note": "Powerful German midfielder rebuilding after injuries"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Andrija Maksimović",
+  "pos": "AM",
+  "age": 19,
+  "now": "RB Leipzig",
+  "note": "Serbian international playmaker developing in the Bundesliga"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Tidiam Gomis",
+  "pos": "LW",
+  "age": 20,
+  "now": "RB Leipzig",
+  "note": "French winger offering pace and one-on-one threat"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Ayodele Thomas",
+  "pos": "LW",
+  "age": 19,
+  "now": "RB Leipzig",
+  "note": "Dutch winger signed from PSV for explosive dribbling"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Ezechiel Banzuzi",
+  "pos": "CM",
+  "age": 21,
+  "now": "RB Leipzig",
+  "note": "Physical midfielder signed from Leuven"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Abdoul Koné",
+  "pos": "CB",
+  "age": 21,
+  "now": "RB Leipzig",
+  "note": "French centre-back progressing after his Reims loan"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "Arthur Vermeeren",
+  "pos": "DM",
+  "age": 21,
+  "now": "Royal Antwerp",
+  "note": "Belgian deep midfielder getting minutes back on loan"
+ },
+ {
+  "club": "RB Leipzig",
+  "academy": "RB Leipzig Academy / pathway",
+  "name": "El Chadaille Bitshiabu",
+  "pos": "CB",
+  "age": 21,
+  "now": "Galatasaray",
+  "note": "Tall French centre-back loaned for senior experience"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Lennart Karl",
+  "pos": "AM",
+  "age": 18,
+  "now": "Bayern Munich",
+  "note": "Breakthrough Campus attacker, first-team regular"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Aleksandar Pavlovic",
+  "pos": "DM",
+  "age": 22,
+  "now": "Bayern Munich",
+  "note": "Homegrown holding midfielder anchoring the senior team"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Wisdom Mike",
+  "pos": "LW",
+  "age": 18,
+  "now": "Bayern Munich",
+  "note": "Explosive teenage winger earning Bundesliga cameos"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Cassiano Kiala",
+  "pos": "CB",
+  "age": 17,
+  "now": "Bayern Munich",
+  "note": "One of Bayern's youngest Bundesliga debutants"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "David Santos Daiber",
+  "pos": "DM",
+  "age": 19,
+  "now": "Bayern Munich",
+  "note": "Campus defensive midfielder signed until 2030"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Maycon Cardozo",
+  "pos": "LW",
+  "age": 18,
+  "now": "Bayern Munich",
+  "note": "Brazilian World Squad graduate, debuted at 17"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Paul Wanner",
+  "pos": "AM",
+  "age": 21,
+  "now": "PSV Eindhoven",
+  "note": "Elegant Campus playmaker starting in the Eredivisie"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Arijon Ibrahimovic",
+  "pos": "AM",
+  "age": 21,
+  "now": "FC Augsburg",
+  "note": "Creative Campus graduate getting Bundesliga minutes"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Adam Aznou",
+  "pos": "LB",
+  "age": 20,
+  "now": "Málaga (loan)",
+  "note": "Attacking left-back on loan in La Liga"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Angelo Stiller",
+  "pos": "DM",
+  "age": 25,
+  "now": "VfB Stuttgart",
+  "note": "Deep-lying Campus midfielder established at Stuttgart"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Malik Tillman",
+  "pos": "AM",
+  "age": 24,
+  "now": "Bayer Leverkusen",
+  "note": "Versatile Campus attacker producing in the Bundesliga"
+ },
+ {
+  "club": "Bayern Munich",
+  "academy": "FC Bayern Campus",
+  "name": "Joshua Zirkzee",
+  "pos": "ST",
+  "age": 25,
+  "now": "Manchester United",
+  "note": "Link-up striker from Bayern's academy"
+ }
+];
+const RECOG=[["Mohamed Salah","RW",34,"Trabzonspor"],["David Raya", "GK", 31, "Arsenal"], ["Jurriën Timber", "RB", 25, "Arsenal"], ["William Saliba", "CB", 25, "Arsenal"], ["Gabriel Magalhães", "CB", 29, "Arsenal"], ["Riccardo Calafiori", "LB", 24, "Arsenal"], ["Declan Rice", "DM", 27, "Arsenal"], ["Martín Zubimendi", "DM", 27, "Arsenal"], ["Bruno Guimarães", "CM", 29, "Arsenal"], ["Martin Ødegaard", "AM", 28, "Arsenal"], ["Bukayo Saka", "RW", 25, "Arsenal"], ["Eberechi Eze", "AM", 28, "Arsenal"], ["Viktor Gyökeres", "ST", 28, "Arsenal"], ["Kai Havertz", "ST", 27, "Arsenal"], ["Noni Madueke", "RW", 24, "Arsenal"], ["Ben White", "RB", 29, "Arsenal"], ["Gianluigi Donnarumma", "GK", 27, "Man City"], ["Matheus Nunes", "RB", 28, "Man City"], ["Rúben Dias", "CB", 29, "Man City"], ["Marc Guéhi", "CB", 26, "Man City"], ["Josko Gvardiol", "LB", 24, "Man City"], ["Elliot Anderson", "CM", 24, "Man City"], ["Enzo Fernández", "CM", 25, "Man City"], ["Phil Foden", "AM", 26, "Man City"], ["Rayan Cherki", "AM", 23, "Man City"], ["Jérémy Doku", "LW", 24, "Man City"], ["Erling Haaland", "ST", 26, "Man City"], ["Abdukodir Khusanov", "CB", 22, "Man City"], ["Nico O'Reilly", "LB", 21, "Man City"], ["Antoine Semenyo", "RW", 26, "Man City"], ["Iliman Ndiaye", "LW", 26, "Man City"], ["Alisson Becker", "GK", 34, "Liverpool"], ["Jeremie Frimpong", "RB", 26, "Liverpool"], ["Ronald Araújo", "CB", 27, "Liverpool"], ["Virgil van Dijk", "CB", 35, "Liverpool"], ["Milos Kerkez", "LB", 23, "Liverpool"], ["Ryan Gravenberch", "DM", 24, "Liverpool"], ["Alexis Mac Allister", "CM", 28, "Liverpool"], ["Dominik Szoboszlai", "CM", 26, "Liverpool"], ["Florian Wirtz", "AM", 23, "Liverpool"], ["Bradley Barcola", "LW", 24, "Liverpool"], ["Alexander Isak", "ST", 27, "Liverpool"], ["Hugo Ekitike", "ST", 24, "Liverpool"], ["Cody Gakpo", "LW", 27, "Liverpool"], ["Jérémy Jacquet", "CB", 21, "Liverpool"], ["Federico Chiesa", "RW", 29, "Liverpool"], ["Emiliano Martínez", "GK", 34, "Chelsea"], ["Reece James", "RB", 27, "Chelsea"], ["Levi Colwill", "CB", 23, "Chelsea"], ["Maxence Lacroix", "CB", 26, "Chelsea"], ["Malo Gusto", "RB", 23, "Chelsea"], ["Moisés Caicedo", "DM", 25, "Chelsea"], ["Romeo Lavia", "DM", 22, "Chelsea"], ["Cole Palmer", "AM", 24, "Chelsea"], ["Morgan Rogers", "AM", 24, "Chelsea"], ["Pedro Neto", "RW", 26, "Chelsea"], ["Estêvão", "RW", 19, "Chelsea"], ["João Pedro", "ST", 25, "Chelsea"], ["Wesley Fofana", "CB", 26, "Chelsea"], ["Jamie Gittens", "LW", 22, "Chelsea"], ["Emmanuel Emegha", "ST", 23, "Chelsea"], ["Senne Lammens", "GK", 24, "Man United"], ["Diogo Dalot", "RB", 27, "Man United"], ["Matthijs de Ligt", "CB", 27, "Man United"], ["Lisandro Martínez", "CB", 28, "Man United"], ["Luke Shaw", "LB", 31, "Man United"], ["Carlos Baleba", "DM", 22, "Man United"], ["Youri Tielemans", "CM", 29, "Man United"], ["Bruno Fernandes", "AM", 32, "Man United"], ["Bryan Mbeumo", "RW", 27, "Man United"], ["Matheus Cunha", "ST", 27, "Man United"], ["Benjamin Šeško", "ST", 23, "Man United"], ["Amad Diallo", "RW", 24, "Man United"], ["Marcus Rashford", "LW", 29, "Man United"], ["Kobbie Mainoo", "CM", 21, "Man United"], ["Harry Maguire", "CB", 33, "Man United"], ["Antonín Kinský", "GK", 23, "Tottenham"], ["Pedro Porro", "RB", 27, "Tottenham"], ["Marcos Senesi", "CB", 29, "Tottenham"], ["Micky van de Ven", "CB", 25, "Tottenham"], ["Destiny Udogie", "LB", 24, "Tottenham"], ["Sandro Tonali", "DM", 26, "Tottenham"], ["Conor Gallagher", "CM", 26, "Tottenham"], ["James Maddison", "AM", 30, "Tottenham"], ["Mohammed Kudus", "RW", 26, "Tottenham"], ["Xavi Simons", "AM", 23, "Tottenham"], ["Dominic Solanke", "ST", 29, "Tottenham"], ["Omar Marmoush", "ST", 27, "Tottenham"], ["Dejan Kulusevski", "RW", 26, "Tottenham"], ["Lucas Bergvall", "CM", 20, "Tottenham"], ["Andy Robertson", "LB", 32, "Tottenham"], ["Lukáš Horníček", "GK", 24, "Newcastle"], ["Tino Livramento", "RB", 24, "Newcastle"], ["Malick Thiaw", "CB", 25, "Newcastle"], ["Sven Botman", "CB", 26, "Newcastle"], ["Lewis Hall", "LB", 22, "Newcastle"], ["Joelinton", "CM", 30, "Newcastle"], ["Lewis Miley", "CM", 20, "Newcastle"], ["Jacob Ramsey", "CM", 25, "Newcastle"], ["Anthony Elanga", "RW", 24, "Newcastle"], ["Harvey Barnes", "LW", 29, "Newcastle"], ["Yoane Wissa", "ST", 30, "Newcastle"], ["Dan Burn", "CB", 34, "Newcastle"], ["Fabian Schär", "CB", 35, "Newcastle"], ["Jacob Murphy", "RW", 31, "Newcastle"], ["Nico González", "DM", 24, "Newcastle"], ["Zion Suzuki", "GK", 24, "Aston Villa"], ["Matty Cash", "RB", 29, "Aston Villa"], ["Pau Torres", "CB", 29, "Aston Villa"], ["Tyrone Mings", "CB", 33, "Aston Villa"], ["Ian Maatsen", "LB", 24, "Aston Villa"], ["Boubacar Kamara", "DM", 27, "Aston Villa"], ["Amadou Onana", "DM", 25, "Aston Villa"], ["John McGinn", "CM", 32, "Aston Villa"], ["Leon Goretzka", "CM", 31, "Aston Villa"], ["Alejandro Garnacho", "LW", 22, "Aston Villa"], ["Nicolas Jackson", "ST", 25, "Aston Villa"], ["Tammy Abraham", "ST", 29, "Aston Villa"], ["Aaron Wan-Bissaka", "RB", 29, "Aston Villa"], ["João Gomes", "DM", 25, "Aston Villa"], ["Emiliano Buendía", "AM", 30, "Aston Villa"], ["Thibaut Courtois", "GK", 34, "Real Madrid"], ["Trent Alexander-Arnold", "RB", 28, "Real Madrid"], ["Éder Militão", "CB", 28, "Real Madrid"], ["Dean Huijsen", "CB", 21, "Real Madrid"], ["Marc Cucurella", "LB", 28, "Real Madrid"], ["Aurélien Tchouaméni", "DM", 26, "Real Madrid"], ["Federico Valverde", "CM", 28, "Real Madrid"], ["Jude Bellingham", "AM", 23, "Real Madrid"], ["Vinícius Júnior", "LW", 26, "Real Madrid"], ["Kylian Mbappé", "ST", 28, "Real Madrid"], ["Rodrygo", "RW", 25, "Real Madrid"], ["Arda Güler", "AM", 21, "Real Madrid"], ["Bernardo Silva", "AM", 32, "Real Madrid"], ["Eduardo Camavinga", "CM", 24, "Real Madrid"], ["Ibrahima Konaté", "CB", 27, "Real Madrid"], ["Joan García", "GK", 25, "Barcelona"], ["Jules Koundé", "RB", 28, "Barcelona"], ["Pau Cubarsí", "CB", 19, "Barcelona"], ["Eric García", "CB", 25, "Barcelona"], ["Alejandro Balde", "LB", 23, "Barcelona"], ["Rodri", "DM", 30, "Barcelona"], ["Pedri", "CM", 24, "Barcelona"], ["Fermín López", "AM", 23, "Barcelona"], ["Lamine Yamal", "RW", 19, "Barcelona"], ["Raphinha", "LW", 30, "Barcelona"], ["Anthony Gordon", "LW", 25, "Barcelona"], ["Dani Olmo", "AM", 28, "Barcelona"], ["Frenkie de Jong", "CM", 29, "Barcelona"], ["Gavi", "CM", 22, "Barcelona"], ["Karim Adeyemi", "RW", 24, "Barcelona"], ["Jan Oblak", "GK", 33, "Atlético Madrid"], ["Marcos Llorente", "RB", 31, "Atlético Madrid"], ["Cristian Romero", "CB", 28, "Atlético Madrid"], ["Dávid Hancko", "CB", 29, "Atlético Madrid"], ["Alejandro Grimaldo", "LB", 31, "Atlético Madrid"], ["Koke", "DM", 34, "Atlético Madrid"], ["Pablo Barrios", "CM", 23, "Atlético Madrid"], ["Morten Hjulmand", "DM", 27, "Atlético Madrid"], ["Álex Baena", "AM", 25, "Atlético Madrid"], ["Lee Kang-in", "AM", 25, "Atlético Madrid"], ["Julián Álvarez", "ST", 26, "Atlético Madrid"], ["Ademola Lookman", "LW", 29, "Atlético Madrid"], ["Giuliano Simeone", "RW", 24, "Atlético Madrid"], ["Alexander Sørloth", "ST", 31, "Atlético Madrid"], ["Robin Le Normand", "CB", 30, "Atlético Madrid"], ["Unai Simón", "GK", 29, "Athletic Club"], ["Jesús Areso", "RB", 27, "Athletic Club"], ["Dani Vivian", "CB", 27, "Athletic Club"], ["Aymeric Laporte", "CB", 32, "Athletic Club"], ["Yuri Berchiche", "LB", 36, "Athletic Club"], ["Iñigo Ruiz de Galarreta", "DM", 33, "Athletic Club"], ["Mikel Jauregizar", "CM", 23, "Athletic Club"], ["Oihan Sancet", "AM", 26, "Athletic Club"], ["Iñaki Williams", "RW", 32, "Athletic Club"], ["Nico Williams", "LW", 24, "Athletic Club"], ["Gorka Guruzeta", "ST", 30, "Athletic Club"], ["Álex Berenguer", "LW", 31, "Athletic Club"], ["Aitor Paredes", "CB", 26, "Athletic Club"], ["Robert Navarro", "RW", 24, "Athletic Club"], ["Álvaro Djaló", "ST", 27, "Athletic Club"], ["Péter Gulácsi", "GK", 36, "Villarreal"], ["Alex Freeman", "RB", 22, "Villarreal"], ["Logan Costa", "CB", 25, "Villarreal"], ["Renato Veiga", "CB", 23, "Villarreal"], ["Carlos Romero", "LB", 25, "Villarreal"], ["Juan Foyth", "CB", 28, "Villarreal"], ["Santi Comesaña", "CM", 30, "Villarreal"], ["Pape Gueye", "DM", 27, "Villarreal"], ["Alberto Moleiro", "AM", 23, "Villarreal"], ["Nicolas Pépé", "RW", 31, "Villarreal"], ["Georges Mikautadze", "ST", 26, "Villarreal"], ["Gerard Moreno", "ST", 34, "Villarreal"], ["Ayoze Pérez", "ST", 33, "Villarreal"], ["Tajon Buchanan", "RW", 27, "Villarreal"], ["Ilias Akhomach", "RW", 22, "Villarreal"], ["Álvaro Valles", "GK", 29, "Real Betis"], ["Héctor Bellerín", "RB", 31, "Real Betis"], ["Marc Bartra", "CB", 35, "Real Betis"], ["Natan", "CB", 25, "Real Betis"], ["Fran García", "LB", 27, "Real Betis"], ["Marc Roca", "DM", 30, "Real Betis"], ["Pablo Fornals", "CM", 30, "Real Betis"], ["Isco", "AM", 34, "Real Betis"], ["Antony", "RW", 26, "Real Betis"], ["Abde Ezzalzouli", "LW", 25, "Real Betis"], ["Cucho Hernández", "ST", 27, "Real Betis"], ["Giovani Lo Celso", "AM", 30, "Real Betis"], ["Dani Ceballos", "CM", 30, "Real Betis"], ["Diego Llorente", "CB", 33, "Real Betis"], ["Rodrigo Riquelme", "LW", 26, "Real Betis"], ["Álex Remiro", "GK", 31, "Real Sociedad"], ["Jon Aramburu", "RB", 24, "Real Sociedad"], ["Igor Zubeldia", "CB", 29, "Real Sociedad"], ["Jon Martín", "CB", 20, "Real Sociedad"], ["Aihen Muñoz", "LB", 29, "Real Sociedad"], ["Beñat Turrientes", "CM", 24, "Real Sociedad"], ["Carlos Soler", "CM", 29, "Real Sociedad"], ["Luka Sučić", "AM", 23, "Real Sociedad"], ["Takefusa Kubo", "RW", 25, "Real Sociedad"], ["Mikel Oyarzabal", "ST", 29, "Real Sociedad"], ["Ander Barrenetxea", "LW", 25, "Real Sociedad"], ["Gonçalo Guedes", "LW", 30, "Real Sociedad"], ["Orri Óskarsson", "ST", 22, "Real Sociedad"], ["Arsen Zakharyan", "AM", 23, "Real Sociedad"], ["Sergio Gómez", "LB", 26, "Real Sociedad"], ["Odysseas Vlachodimos", "GK", 32, "Sevilla"], ["José Ángel Carmona", "RB", 24, "Sevilla"], ["Arouna Sangante", "CB", 24, "Sevilla"], ["Kike Salas", "CB", 24, "Sevilla"], ["Gabriel Suazo", "LB", 29, "Sevilla"], ["Lucien Agoumé", "DM", 24, "Sevilla"], ["Youssouf Fofana", "CM", 27, "Sevilla"], ["Jon Guridi", "CM", 31, "Sevilla"], ["Rubén Vargas", "LW", 28, "Sevilla"], ["Chidera Ejuke", "LW", 28, "Sevilla"], ["Felix Correia", "RW", 25, "Sevilla"], ["Isaac Romero", "ST", 26, "Sevilla"], ["Peque", "AM", 24, "Sevilla"], ["Fábio Cardoso", "CB", 28, "Sevilla"], ["Giorgi Kochorashvili", "CM", 27, "Sevilla"], ["Manuel Neuer", "GK", 40, "Bayern Munich"], ["Konrad Laimer", "RB", 29, "Bayern Munich"], ["Dayot Upamecano", "CB", 28, "Bayern Munich"], ["Kim Min-jae", "CB", 30, "Bayern Munich"], ["Alphonso Davies", "LB", 26, "Bayern Munich"], ["Joshua Kimmich", "DM", 31, "Bayern Munich"], ["Aleksandar Pavlović", "DM", 22, "Bayern Munich"], ["Michael Olise", "RW", 25, "Bayern Munich"], ["Jamal Musiala", "AM", 23, "Bayern Munich"], ["Luis Díaz", "LW", 29, "Bayern Munich"], ["Harry Kane", "ST", 33, "Bayern Munich"], ["Jonathan Tah", "CB", 30, "Bayern Munich"], ["Serge Gnabry", "RW", 31, "Bayern Munich"], ["Ismael Saibari", "AM", 25, "Bayern Munich"], ["Josip Stanišić", "RB", 26, "Bayern Munich"], ["Gregor Kobel", "GK", 29, "Dortmund"], ["Julian Ryerson", "RB", 29, "Dortmund"], ["Waldemar Anton", "CB", 30, "Dortmund"], ["Nico Schlotterbeck", "CB", 27, "Dortmund"], ["Daniel Svensson", "LB", 24, "Dortmund"], ["Felix Nmecha", "CM", 26, "Dortmund"], ["Marcel Sabitzer", "CM", 32, "Dortmund"], ["Carney Chukwuemeka", "AM", 23, "Dortmund"], ["Jobe Bellingham", "CM", 21, "Dortmund"], ["Maximilian Beier", "ST", 24, "Dortmund"], ["Serhou Guirassy", "ST", 30, "Dortmund"], ["Konstantinos Karetsas", "AM", 19, "Dortmund"], ["Joey Veerman", "CM", 28, "Dortmund"], ["Ramy Bensebaini", "LB", 31, "Dortmund"], ["Fábio Silva", "ST", 24, "Dortmund"], ["Mark Flekken", "GK", 33, "Leverkusen"], ["Jarell Quansah", "CB", 23, "Leverkusen"], ["Edmond Tapsoba", "CB", 27, "Leverkusen"], ["Loïc Badé", "CB", 26, "Leverkusen"], ["Miguel Gutiérrez", "LB", 25, "Leverkusen"], ["Robert Andrich", "DM", 32, "Leverkusen"], ["Aleix García", "CM", 29, "Leverkusen"], ["Malik Tillman", "AM", 24, "Leverkusen"], ["Ibrahim Maza", "AM", 21, "Leverkusen"], ["Moussa Diaby", "RW", 27, "Leverkusen"], ["Patrik Schick", "ST", 30, "Leverkusen"], ["Jonas Hofmann", "RW", 34, "Leverkusen"], ["Martin Terrier", "LW", 29, "Leverkusen"], ["Nathan Tella", "RW", 27, "Leverkusen"], ["Victor Boniface", "ST", 26, "Leverkusen"], ["Maarten Vandevoordt", "GK", 24, "RB Leipzig"], ["Benjamin Henrichs", "RB", 29, "RB Leipzig"], ["Willi Orbán", "CB", 34, "RB Leipzig"], ["Castello Lukeba", "CB", 24, "RB Leipzig"], ["David Raum", "LB", 28, "RB Leipzig"], ["Nicolas Seiwald", "DM", 25, "RB Leipzig"], ["Neil El Aynaoui", "CM", 25, "RB Leipzig"], ["Christoph Baumgartner", "AM", 27, "RB Leipzig"], ["Christopher Nkunku", "AM", 29, "RB Leipzig"], ["Antonio Nusa", "LW", 21, "RB Leipzig"], ["Johan Bakayoko", "RW", 23, "RB Leipzig"], ["Brajan Gruda", "RW", 22, "RB Leipzig"], ["Lukas Klostermann", "CB", 30, "RB Leipzig"], ["Assan Ouédraogo", "CM", 20, "RB Leipzig"], ["Rômulo", "ST", 24, "RB Leipzig"], ["Dennis Seimen", "GK", 21, "Stuttgart"], ["Josha Vagnoman", "RB", 26, "Stuttgart"], ["Jeff Chabot", "CB", 28, "Stuttgart"], ["Luca Jaquez", "CB", 23, "Stuttgart"], ["Maximilian Mittelstädt", "LB", 29, "Stuttgart"], ["Angelo Stiller", "DM", 25, "Stuttgart"], ["Atakan Karazor", "DM", 30, "Stuttgart"], ["Jamie Leweling", "RW", 25, "Stuttgart"], ["Bilal El Khannouss", "AM", 22, "Stuttgart"], ["Chris Führich", "LW", 28, "Stuttgart"], ["Deniz Undav", "ST", 30, "Stuttgart"], ["Ermedin Demirović", "ST", 28, "Stuttgart"], ["Tiago Tomás", "RW", 24, "Stuttgart"], ["Ramon Hendriks", "CB", 25, "Stuttgart"], ["Finn Jeltsch", "CB", 20, "Stuttgart"], ["Noah Atubolu", "GK", 24, "Frankfurt"], ["Ansgar Knauff", "RW", 24, "Frankfurt"], ["Robin Koch", "CB", 30, "Frankfurt"], ["Lilian Brassier", "CB", 27, "Frankfurt"], ["Nnamdi Collins", "RB", 22, "Frankfurt"], ["Raphael Onyedika", "DM", 25, "Frankfurt"], ["Oscar Højlund", "CM", 21, "Frankfurt"], ["Mario Götze", "AM", 34, "Frankfurt"], ["Farès Chaïbi", "AM", 24, "Frankfurt"], ["Can Uzun", "AM", 21, "Frankfurt"], ["Ritsu Doan", "RW", 28, "Frankfurt"], ["Jonathan Burkardt", "ST", 26, "Frankfurt"], ["Younes Ebnoutalib", "ST", 23, "Frankfurt"], ["Timothy Chandler", "RB", 36, "Frankfurt"], ["Keita Kosugi", "LB", 20, "Frankfurt"], ["Mio Backhaus", "GK", 22, "Freiburg"], ["Lukas Kübler", "RB", 34, "Freiburg"], ["Matthias Ginter", "CB", 32, "Freiburg"], ["Philipp Lienhart", "CB", 30, "Freiburg"], ["Christian Günter", "LB", 33, "Freiburg"], ["Maximilian Eggestein", "CM", 30, "Freiburg"], ["Patrick Osterhage", "CM", 26, "Freiburg"], ["Vincenzo Grifo", "LW", 33, "Freiburg"], ["Niklas Beste", "LW", 27, "Freiburg"], ["Yuito Suzuki", "AM", 25, "Freiburg"], ["Igor Matanović", "ST", 23, "Freiburg"], ["Lucas Höler", "ST", 32, "Freiburg"], ["Florent Muslija", "AM", 28, "Freiburg"], ["Derry Scherhant", "LW", 24, "Freiburg"], ["Yannick Engelhardt", "DM", 26, "Freiburg"], ["Moritz Nicolas", "GK", 29, "Gladbach"], ["Joe Scally", "RB", 24, "Gladbach"], ["Kevin Diks", "CB", 30, "Gladbach"], ["Ko Itakura", "CB", 29, "Gladbach"], ["Lukas Ullrich", "LB", 22, "Gladbach"], ["Jens Castrop", "CM", 23, "Gladbach"], ["Florian Neuhaus", "CM", 29, "Gladbach"], ["Kevin Stöger", "AM", 33, "Gladbach"], ["Franck Honorat", "RW", 30, "Gladbach"], ["Robin Hack", "LW", 28, "Gladbach"], ["Tim Kleindienst", "ST", 31, "Gladbach"], ["Shuto Machino", "ST", 27, "Gladbach"], ["Nicolas Kühn", "RW", 26, "Gladbach"], ["Philipp Sander", "DM", 28, "Gladbach"], ["Fabio Chiarodia", "CB", 21, "Gladbach"], ["Josep Martínez", "GK", 28, "Inter"], ["Djed Spence", "RB", 26, "Inter"], ["Alessandro Bastoni", "CB", 27, "Inter"], ["Manuel Akanji", "CB", 31, "Inter"], ["Federico Dimarco", "LB", 29, "Inter"], ["Nicolò Barella", "CM", 29, "Inter"], ["Hakan Çalhanoğlu", "DM", 32, "Inter"], ["Petar Sučić", "CM", 23, "Inter"], ["Lautaro Martínez", "ST", 29, "Inter"], ["Marcus Thuram", "ST", 29, "Inter"], ["Yann Bisseck", "CB", 26, "Inter"], ["John Stones", "CB", 32, "Inter"], ["Piotr Zieliński", "CM", 32, "Inter"], ["Henrikh Mkhitaryan", "CM", 37, "Inter"], ["Francesco Pio Esposito", "ST", 21, "Inter"], ["Mike Maignan", "GK", 31, "AC Milan"], ["Mario Gila", "CB", 26, "AC Milan"], ["Strahinja Pavlović", "CB", 25, "AC Milan"], ["Koni De Winter", "CB", 24, "AC Milan"], ["Pervis Estupiñán", "LB", 28, "AC Milan"], ["Luka Modrić", "CM", 41, "AC Milan"], ["Adrien Rabiot", "CM", 31, "AC Milan"], ["Yunus Musah", "CM", 24, "AC Milan"], ["Christian Pulisic", "RW", 28, "AC Milan"], ["Alexis Saelemaekers", "RW", 27, "AC Milan"], ["Gonçalo Ramos", "ST", 25, "AC Milan"], ["Fikayo Tomori", "CB", 29, "AC Milan"], ["Matteo Gabbia", "CB", 27, "AC Milan"], ["Samuel Chukwueze", "RW", 27, "AC Milan"], ["Diego Moreira", "LW", 22, "AC Milan"], ["Guglielmo Vicario", "GK", 30, "Juventus"], ["Pierre Kalulu", "RB", 26, "Juventus"], ["Bremer", "CB", 29, "Juventus"], ["Jhon Lucumí", "CB", 28, "Juventus"], ["Andrea Cambiaso", "LB", 26, "Juventus"], ["Manuel Locatelli", "DM", 28, "Juventus"], ["Khéphren Thuram", "CM", 25, "Juventus"], ["Teun Koopmeiners", "CM", 28, "Juventus"], ["Kenan Yıldız", "LW", 21, "Juventus"], ["Francisco Conceição", "RW", 24, "Juventus"], ["Randal Kolo Muani", "ST", 28, "Juventus"], ["Weston McKennie", "CM", 28, "Juventus"], ["Douglas Luiz", "CM", 28, "Juventus"], ["Edon Zhegrova", "RW", 27, "Juventus"], ["Nick Woltemade", "ST", 24, "Juventus"], ["Alex Meret", "GK", 29, "Napoli"], ["Giovanni Di Lorenzo", "RB", 33, "Napoli"], ["Amir Rrahmani", "CB", 32, "Napoli"], ["Alessandro Buongiorno", "CB", 27, "Napoli"], ["Leonardo Spinazzola", "LB", 33, "Napoli"], ["Stanislav Lobotka", "DM", 32, "Napoli"], ["Frank Anguissa", "CM", 31, "Napoli"], ["Scott McTominay", "CM", 30, "Napoli"], ["Kevin De Bruyne", "AM", 35, "Napoli"], ["Matteo Politano", "RW", 33, "Napoli"], ["Rasmus Højlund", "ST", 23, "Napoli"], ["David Neres", "RW", 29, "Napoli"], ["Noa Lang", "LW", 27, "Napoli"], ["Sam Beukema", "CB", 28, "Napoli"], ["Billy Gilmour", "CM", 25, "Napoli"], ["Mile Svilar", "GK", 27, "Roma"], ["Wesley", "RB", 23, "Roma"], ["Gianluca Mancini", "CB", 30, "Roma"], ["Evan Ndicka", "CB", 27, "Roma"], ["Mario Hermoso", "CB", 31, "Roma"], ["Bryan Cristante", "DM", 31, "Roma"], ["Manu Koné", "CM", 25, "Roma"], ["Lorenzo Pellegrini", "AM", 30, "Roma"], ["Matías Soulé", "RW", 23, "Roma"], ["Paulo Dybala", "AM", 33, "Roma"], ["Donyell Malen", "ST", 27, "Roma"], ["Rodrigo Mora", "AM", 19, "Roma"], ["Santiago Castro", "ST", 22, "Roma"], ["Leonardo Balerdi", "CB", 27, "Roma"], ["Marten de Roon", "DM", 35, "Roma"], ["Marco Carnesecchi", "GK", 26, "Atalanta"], ["Raoul Bellanova", "RB", 26, "Atalanta"], ["Giorgio Scalvini", "CB", 23, "Atalanta"], ["Isak Hien", "CB", 27, "Atalanta"], ["Nicola Zalewski", "LB", 24, "Atalanta"], ["Éderson", "DM", 27, "Atalanta"], ["Franck Kessié", "CM", 30, "Atalanta"], ["Mario Pašalić", "CM", 31, "Atalanta"], ["Charles De Ketelaere", "AM", 25, "Atalanta"], ["Giacomo Raspadori", "ST", 26, "Atalanta"], ["Gianluca Scamacca", "ST", 27, "Atalanta"], ["Lazar Samardžić", "AM", 24, "Atalanta"], ["Davide Zappacosta", "RB", 34, "Atalanta"], ["Nikola Krstović", "ST", 26, "Atalanta"], ["Kamaldeen Sulemana", "LW", 24, "Atalanta"], ["Christos Mandas", "GK", 25, "Lazio"], ["Adam Marušić", "RB", 34, "Lazio"], ["Danilho Doekhi", "CB", 28, "Lazio"], ["Oliver Provstgaard", "CB", 23, "Lazio"], ["Nuno Tavares", "LB", 26, "Lazio"], ["Nicolò Rovella", "DM", 25, "Lazio"], ["Kenneth Taylor", "CM", 24, "Lazio"], ["Davide Frattesi", "CM", 27, "Lazio"], ["Gustav Isaksen", "RW", 25, "Lazio"], ["Mattia Zaccagni", "LW", 31, "Lazio"], ["Andrea Pinamonti", "ST", 27, "Lazio"], ["Danilo Cataldi", "DM", 32, "Lazio"], ["Albert Guðmundsson", "AM", 29, "Lazio"], ["Matteo Cancellieri", "RW", 24, "Lazio"], ["Tijjani Noslin", "ST", 27, "Lazio"], ["Jean Butez", "GK", 31, "Como"], ["Yan Couto", "RB", 24, "Como"], ["Trevoh Chalobah", "CB", 27, "Como"], ["Jacobo Ramón", "CB", 21, "Como"], ["Kaiki", "LB", 23, "Como"], ["Lucas Da Cunha", "CM", 25, "Como"], ["Máximo Perrone", "DM", 23, "Como"], ["Samuele Ricci", "CM", 25, "Como"], ["Nico Paz", "AM", 22, "Como"], ["Martin Baturina", "AM", 23, "Como"], ["Assane Diao", "RW", 21, "Como"], ["Anastasios Douvikas", "ST", 27, "Como"], ["Moise Kean", "ST", 26, "Como"], ["Robert Sánchez", "GK", 29, "Como"], ["Maxence Caqueret", "CM", 26, "Como"], ["Matvei Safonov", "GK", 27, "PSG"], ["Achraf Hakimi", "RB", 28, "PSG"], ["Marquinhos", "CB", 32, "PSG"], ["Willian Pacho", "CB", 25, "PSG"], ["Nuno Mendes", "LB", 24, "PSG"], ["Vitinha", "DM", 26, "PSG"], ["João Neves", "CM", 22, "PSG"], ["Fabián Ruiz", "CM", 30, "PSG"], ["Ousmane Dembélé", "ST", 29, "PSG"], ["Khvicha Kvaratskhelia", "LW", 25, "PSG"], ["Désiré Doué", "RW", 21, "PSG"], ["Illia Zabarnyi", "CB", 24, "PSG"], ["Ferran Torres", "ST", 26, "PSG"], ["Maghnes Akliouche", "AM", 24, "PSG"], ["Warren Zaïre-Emery", "CM", 20, "PSG"], ["Jeffrey de Lange", "GK", 28, "Marseille"], ["Timothy Weah", "RB", 26, "Marseille"], ["Nayef Aguerd", "CB", 30, "Marseille"], ["CJ Egan-Riley", "CB", 23, "Marseille"], ["Emerson", "LB", 32, "Marseille"], ["Pierre-Emile Højbjerg", "DM", 31, "Marseille"], ["Geoffrey Kondogbia", "DM", 33, "Marseille"], ["Angel Gomes", "AM", 26, "Marseille"], ["Igor Paixão", "LW", 26, "Marseille"], ["Amine Gouiri", "ST", 26, "Marseille"], ["Neal Maupay", "ST", 30, "Marseille"], ["Amine Harit", "AM", 29, "Marseille"], ["Himad Abdelli", "CM", 27, "Marseille"], ["Derek Cornelius", "CB", 28, "Marseille"], ["Faris Moumbagna", "ST", 26, "Marseille"], ["Lukáš Hrádecký", "GK", 37, "Monaco"], ["Vanderson", "RB", 25, "Monaco"], ["Eric Dier", "CB", 32, "Monaco"], ["Mohammed Salisu", "CB", 27, "Monaco"], ["Christian Mawissa", "CB", 21, "Monaco"], ["Denis Zakaria", "DM", 30, "Monaco"], ["Lamine Camara", "CM", 22, "Monaco"], ["Aleksandr Golovin", "AM", 30, "Monaco"], ["Takumi Minamino", "AM", 31, "Monaco"], ["Ansu Fati", "LW", 24, "Monaco"], ["Folarin Balogun", "ST", 25, "Monaco"], ["Mika Biereth", "ST", 23, "Monaco"], ["Matthis Abline", "ST", 23, "Monaco"], ["Jordan Teze", "RB", 27, "Monaco"], ["Paris Brunner", "ST", 20, "Monaco"], ["Berke Özer", "GK", 26, "Lille"], ["Tiago Santos", "RB", 24, "Lille"], ["Alexsandro", "CB", 27, "Lille"], ["Nathan Ngoy", "CB", 24, "Lille"], ["Romain Perraud", "LB", 29, "Lille"], ["Benjamin André", "DM", 36, "Lille"], ["Nabil Bentaleb", "CM", 32, "Lille"], ["Ngal'ayel Mukau", "CM", 22, "Lille"], ["Hákon Haraldsson", "AM", 23, "Lille"], ["Osame Sahraoui", "LW", 25, "Lille"], ["Olivier Giroud", "ST", 40, "Lille"], ["Ayase Ueda", "ST", 28, "Lille"], ["Dilane Bakwa", "RW", 24, "Lille"], ["Hamza Igamane", "ST", 24, "Lille"], ["Gaëtan Perrin", "RW", 30, "Lille"], ["Dominik Greif", "GK", 29, "Lyon"], ["Zachary Athekame", "RB", 22, "Lyon"], ["Moussa Niakhaté", "CB", 30, "Lyon"], ["Ruben Kluivert", "CB", 25, "Lyon"], ["Nicolás Tagliafico", "LB", 34, "Lyon"], ["Corentin Tolisso", "CM", 32, "Lyon"], ["Tanner Tessmann", "DM", 25, "Lyon"], ["Tyler Morton", "DM", 24, "Lyon"], ["Ernest Nuamah", "RW", 23, "Lyon"], ["Khalis Merah", "AM", 19, "Lyon"], ["Keito Nakamura", "LW", 26, "Lyon"], ["Loïs Openda", "ST", 26, "Lyon"], ["Julien Duranville", "RW", 20, "Lyon"], ["Pavel Šulc", "AM", 26, "Lyon"], ["Clinton Mata", "CB", 29, "Lyon"], ["Robin Risser", "GK", 22, "Lens"], ["Ruben Aguilar", "RB", 33, "Lens"], ["Jonathan Gradit", "CB", 34, "Lens"], ["Samson Baidoo", "CB", 22, "Lens"], ["Matthieu Udol", "LB", 30, "Lens"], ["Amadou Haidara", "DM", 28, "Lens"], ["Michaël Cuisance", "CM", 27, "Lens"], ["Florian Thauvin", "RW", 33, "Lens"], ["Florian Sotoca", "ST", 36, "Lens"], ["Thorgan Hazard", "AM", 33, "Lens"], ["Abdallah Sima", "ST", 25, "Lens"], ["Odsonne Édouard", "ST", 28, "Lens"], ["Jean-Clair Todibo", "CB", 27, "Lens"], ["Michał Skóraś", "LW", 26, "Lens"], ["Franjo Ivanović", "ST", 22, "Lens"], ["Brice Samba", "GK", 32, "Rennes"], ["Przemysław Frankowski", "RB", 31, "Rennes"], ["Anthony Rouault", "CB", 25, "Rennes"], ["Charlie Cresswell", "CB", 24, "Rennes"], ["Adrien Truffert", "LB", 25, "Rennes"], ["Valentin Rongier", "DM", 32, "Rennes"], ["Mahdi Camara", "CM", 28, "Rennes"], ["Adrien Thomasson", "AM", 33, "Rennes"], ["Sebastian Szymański", "AM", 27, "Rennes"], ["Ludovic Blas", "RW", 29, "Rennes"], ["Mousa Al-Tamari", "RW", 29, "Rennes"], ["Esteban Lepaul", "ST", 26, "Rennes"], ["Boulaye Dia", "ST", 30, "Rennes"], ["Quentin Merlin", "LB", 24, "Rennes"], ["Mahamadou Nagida", "LB", 21, "Rennes"], ["Yehvann Diouf", "GK", 26, "Nice"], ["Jonathan Clauss", "RB", 34, "Nice"], ["Antoine Mendy", "CB", 26, "Nice"], ["Moïse Bombito", "CB", 26, "Nice"], ["Ali Abdi", "LB", 28, "Nice"], ["Axel Witsel", "DM", 37, "Nice"], ["Hicham Boudaoui", "CM", 27, "Nice"], ["Morgan Sanson", "CM", 32, "Nice"], ["Sofiane Diop", "AM", 26, "Nice"], ["Gauthier Hein", "RW", 30, "Nice"], ["Mohamed Amoura", "ST", 26, "Nice"], ["Elye Wahi", "ST", 23, "Nice"], ["Laurent Abergel", "DM", 33, "Nice"], ["Isak Jansson", "LW", 24, "Nice"], ["Youssouf Ndayishimiye", "CB", 28, "Nice"]].map(a=>({name:a[0],pos:a[1],age:a[2],club:a[3]}));
+const OCR_DB=[...DATA,...ACAD.map(a=>({name:a.name,pos:a.pos,age:a.age,club:a.now})),...RECOG];
+const POS=["GK","CB","LB","RB","DM","CM","AM","LW","RW","ST"];
+let stars=JSON.parse(localStorage.getItem('fm27-stars')||'[]');
+let academy=JSON.parse(localStorage.getItem('fm27-academy')||'[]');
+let squad=JSON.parse(localStorage.getItem('fm27-squad')||'[]');
+const $=id=>document.getElementById(id);
+POS.forEach(p=>{$('pos').innerHTML+=`<option>${p}</option>`;$('aPos').innerHTML+=`<option>${p}</option>`});
+[...new Set(ACAD.map(a=>a.club))].forEach(c=>$('acClub').innerHTML+=`<option>${c}</option>`);
+function tab(n){[0,1,2,3].forEach(i=>{$('s'+i).style.display=i==n?'':'none';$('t'+i).classList.toggle('on',i==n)});
+ if(n==2)renderAc();if(n==3)renderA()}
+/* ---------- fuzzy matching (pure, testable) ---------- */
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ let prev=[...Array(n+1).keys()];
+ for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++)
+  cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]==b[j-1]?0:1));prev=cur}
+ return prev[n]}
+function matchName(text,db){
+ const t=norm(text);if(t.length<4)return null;let best=null,bestScore=0;
+ for(const p of db){const n=norm(p.name);
+  let score=0;
+  if(t.includes(n))score=1;
+  else{const parts=n.split(' ');const surname=parts[parts.length-1];
+   if(surname.length>=4&&t.includes(surname))score=0.85;
+   else{const d=lev(t,n);score=1-d/Math.max(t.length,n.length)}}
+  if(score>bestScore){bestScore=score;best=p}}
+ return bestScore>=0.72?{player:best,score:bestScore}:null}
+function extractSquad(ocrText,db){
+ const found=new Map();
+ for(const line of ocrText.split(/\n+/)){
+  const m=matchName(line,db);
+  if(m&&!found.has(m.player.name))found.set(m.player.name,{name:m.player.name,pos:m.player.pos,age:m.player.age})}
+ return [...found.values()]}
+/* ---------- transfer engine (pure, testable) ----------
+   Modelled on real recruitment: buy 20-23, sell at value peak 25-28
+   before the ~27 value cliff (Brighton/Dortmund/Leipzig model);
+   position peaks differ — GK/CB late, full-backs/wingers early. */
+const PEAK={GK:[28,33],CB:[26,31],LB:[24,28],RB:[24,28],DM:[26,30],CM:[25,29],AM:[24,28],LW:[23,27],RW:[23,27],ST:[25,29]};
+const FORMATIONS={
+ '4-3-3':{GK:1,CB:2,LB:1,RB:1,DM:1,CM:2,AM:0,LW:1,RW:1,ST:1},
+ '4-2-3-1':{GK:1,CB:2,LB:1,RB:1,DM:2,CM:0,AM:1,LW:1,RW:1,ST:1},
+ '3-5-2':{GK:1,CB:3,LB:1,RB:1,DM:1,CM:2,AM:0,LW:0,RW:0,ST:2},
+ '4-4-2':{GK:1,CB:2,LB:1,RB:1,DM:0,CM:2,AM:0,LW:1,RW:1,ST:2},
+ '5-3-2':{GK:1,CB:3,LB:1,RB:1,DM:1,CM:2,AM:0,LW:0,RW:0,ST:2}};
+const LEVELS={
+ title:{label:'🏆 Title contender',maxValue:999,keepPrime:true,note:'You win now: keep prime-age stars, sell only decline/surplus.'},
+ europe:{label:'🇪🇺 European places',maxValue:150,keepPrime:false,note:'Sell one peak asset per summer to fund two starters (Brighton model).'},
+ mid:{label:'⚖️ Mid-table',maxValue:70,keepPrime:false,note:'Trading club: buy 20-23, sell 25-28, reinvest. Never let value walk free.'},
+ relegation:{label:'🔥 Relegation fight',maxValue:35,keepPrime:false,note:'Survival first: ready-made over prospects, but keep resale value if you go down.'},
+ lower:{label:'⬆️ Lower league / promotion push',maxValue:15,keepPrime:false,note:'Buy undervalued youth from bigger academies, sell up the pyramid.'}};
+const ARCHETYPES={
+ GK:['🧤 Sweeper-keeper (plays out, high line)','🧱 Shot-stopper (box dominance, low block)'],
+ CB:['🎯 Ball-playing CB (progresses play)','🧱 Stopper (aerial, duel-first)'],
+ LB:['🔀 Inverted full-back (steps into midfield)','🏃 Overlapping wing-back (width & crosses)'],
+ RB:['🔀 Inverted full-back (steps into midfield)','🏃 Overlapping wing-back (width & crosses)'],
+ DM:['⚓ Anchor (screens defence, simple passing)','🎼 Deep playmaker (dictates tempo)'],
+ CM:['🏃 Box-to-box engine (pressing + late runs)','🎼 Controller (retention, switches play)'],
+ AM:['🪄 Creator between lines (final pass)','💥 Shadow striker (arrives to score)'],
+ LW:['⚡ Touchline winger (1v1, stretch pitch)','🎯 Inside forward (cuts in to shoot)'],
+ RW:['⚡ Touchline winger (1v1, stretch pitch)','🎯 Inside forward (cuts in to shoot)'],
+ ST:['🎯 Target man (holds ball, aerial outlet)','🦊 Poacher / false 9 (movement, link play)']};
+function paNum(p){if(!p.pa)return 0;const s=String(p.pa);
+ if(s[0]=='-'){const n=+s.slice(1);return n>=95?180:n>=9?175:n>=85?165:155}return +s}
+function ageBand(a){return a<=20?'prospect':a<=24?'developing':a<=28?'prime':a<=31?'late-prime':'veteran'}
+function sellVerdict(player,squad,opts){
+ const{formation='4-3-3',level='mid'}=opts||{};
+ const need=(FORMATIONS[formation]||FORMATIONS['4-3-3'])[player.pos]||0;
+ const mates=squad.filter(s=>s.pos==player.pos);
+ const depth=mates.length,age=+player.age,[p0,p1]=PEAK[player.pos]||[25,29];
+ const reasons=[];let score=0;
+ const successor=mates.some(s=>s!==player&&+s.age<=age-5&&+s.age>=19);
+ const blocked=depth>Math.max(need*2,2);
+ if(age>p1){score+=player.pos=='GK'?18:38;
+  reasons.push(`${age} is past the ${player.pos} peak (${p0}-${p1}) — pace/availability drop and value falls every window from here`)}
+ else if(age>=p1-1){score+=22;
+  reasons.push(`entering the last year of the ${player.pos} peak (${p0}-${p1}); this summer is likely the last big fee`)}
+ else if(age>=25&&age<=28&&!LEVELS[level].keepPrime){score+=16;
+  reasons.push(`at peak market value (${age}) — trading clubs sell now and reinvest, before the ~27 value cliff`)}
+ else if(age>=p0&&age<=p1)reasons.push(`in his ${player.pos} prime (${p0}-${p1}) — performance value is highest now`);
+ if(blocked){const younger=mates.filter(s=>s!==player&&+s.age<age).length;
+  if(younger>=need){score+=24;reasons.push(`${depth} players for ${need} starting spot(s) and younger options are already here — he's blocking minutes and losing value on the bench`)}
+  else{score+=10;reasons.push(`${depth} deep at ${player.pos} in a ${formation} — surplus depth is dead money`)}}
+ if(successor&&(age>=p1-2)){score+=14;reasons.push('successor already in the squad — sell from strength, not desperation')}
+ if(player.contract!=null&&player.contract!==''&&+player.contract<=1){score+=26;
+  reasons.push('contract in final year — renew or sell now, never lose him for free')}
+ else if(player.contract!=null&&player.contract!==''&&+player.contract<=2&&age>=27){score+=12;
+  reasons.push('2 years left at '+age+' — next summer buyers smell a bargain')}
+ const totalWage=squad.reduce((t,s)=>t+(+s.wage||0),0);
+ if(player.wage&&totalWage>0){const share=+player.wage/totalWage;
+  if(share>0.14&&age>=29){score+=18;reasons.push(`takes ${Math.round(share*100)}% of the wage bill at ${age} — the classic wage trap: fee is once, wages are forever`)}
+  else if(share>0.14){score+=6;reasons.push(`biggest earner (${Math.round(share*100)}% of wages) — fine only while he's a top-3 player`)}}
+ if(player.hg){score-=14;reasons.push('homegrown — quota value and pure profit on the books if sold later; protect unless fee is huge')}
+ if(age<=21&&blocked)return{player,score,verdict:'🔄 Loan out',reasons:[...reasons,'too young to sell, too blocked to develop here — a loan with guaranteed minutes raises value (development-loan model)']};
+ if(age<=23&&score<40)reasons.push('still appreciating — selling now sells the upside to someone else');
+ const verdict=score>=55?'💰 Sell now':score>=36?'📅 Sell next summer':score>=22?'👀 Monitor':'✅ Keep';
+ return{player,score,verdict,reasons}}
+function pickTargets(pos,squad,db,opts){
+ const{level='mid',avgAge=26}=opts||{};
+ const cap=LEVELS[level].maxValue;
+ let pool=db.filter(p=>p.pos==pos&&p.valueM<=cap&&!squad.some(s=>norm(s.name)==norm(p.name)));
+ if(!pool.length)return[{p:null,route:'🆓 Loan / free-agent market',archetype:ARCHETYPES[pos][0],
+  why:'No realistic permanent target in the wonderkid database at your club level — this is exactly where real clubs use loans with an option, free agents, or academy promotion instead of panic-buying.'}];
+ const youngSquad=avgAge<24.5,oldSquad=avgAge>27.5;
+ const prospect=[...pool].sort((a,b)=>(paNum(b)-b.age*4-(b.age<17?25:0))-(paNum(a)-a.age*4-(a.age<17?25:0))||a.valueM-b.valueM)[0];
+ const ready=[...pool].filter(p=>p!==prospect)
+  .sort((a,b)=>((b.ca||100)+Math.min(b.age,24)*1.5)-((a.ca||100)+Math.min(a.age,24)*1.5))[0];
+ const out=[];
+ if(prospect)out.push({p:prospect,route:'🌱 Development asset',archetype:ARCHETYPES[pos][0],
+  why:`Age ${prospect.age}${prospect.pa?', PA '+prospect.pa:''}, ~£${prospect.valueM}m. Buy-low model: minutes now, peak-value sale at 25-28.${youngSquad?' ⚠️ Squad is already young — only if he starts, not as another project.':''}${oldSquad?' Perfect succession timing for an ageing squad.':''}`});
+ if(ready)out.push({p:ready,route:'⚡ Ready starter',archetype:ARCHETYPES[pos][1],
+  why:`Age ${ready.age}${ready.ca?', CA '+ready.ca:''}, ~£${ready.valueM}m. Starts tomorrow, no development gamble.${level=='relegation'?' Survival signing — resale still protected at this age.':''}${youngSquad?' Adds the experience your young squad lacks.':''}`});
+ return out}
+function analyzeSquad(squad,db,opts){
+ const{formation='4-3-3',level='mid'}=opts||{};
+ const shape=FORMATIONS[formation]||FORMATIONS['4-3-3'];
+ const depth={};POS.forEach(p=>depth[p]=squad.filter(s=>s.pos==p));
+ const avgAge=squad.length?squad.reduce((t,s)=>t+ +s.age,0)/squad.length:0;
+ const gaps=[],succession=[],overstocked=[];
+ for(const p of POS){const need=shape[p];if(!need)continue;
+  if(depth[p].length<need)gaps.push({pos:p,severity:'critical',why:`${depth[p].length} for ${need} starting spot(s) in ${formation} — one injury and you're improvising`});
+  else if(depth[p].length<need*2)gaps.push({pos:p,severity:'thin',why:`starter covered, no real backup at ${p}`});
+  if(depth[p].length>need*2+1)overstocked.push(p);
+  const oldest=[...depth[p]].sort((a,b)=>b.age-a.age)[0];
+  const hasSuccessor=depth[p].some(s=>+s.age<=24);
+  if(oldest&&+oldest.age>=PEAK[p][1]-1&&!hasSuccessor&&depth[p].length>=need)
+   succession.push({pos:p,player:oldest,why:`${oldest.name} (${oldest.age}) nears the end of the ${p} peak with no successor under 25 — buy the replacement a year early, like Leipzig/Dortmund do`})}
+ const sells=squad.map(s=>sellVerdict(s,squad,opts)).sort((a,b)=>b.score-a.score);
+ const pyramid={'≤20 prospect':0,'21-24 developing':0,'25-28 prime':0,'29-31 late':0,'32+ veteran':0};
+ squad.forEach(s=>{const a=+s.age;pyramid[a<=20?'≤20 prospect':a<=24?'21-24 developing':a<=28?'25-28 prime':a<=31?'29-31 late':'32+ veteran']++});
+ const timeline=[1,2,3].map(y=>({years:y,players:squad.filter(s=>+s.age+y>PEAK[s.pos][1])}));
+ const totalWage=squad.reduce((t,s)=>t+(+s.wage||0),0);
+ const wageRisk=totalWage?{total:totalWage,
+  veteranShare:squad.filter(s=>+s.age>=30).reduce((t,s)=>t+(+s.wage||0),0)/totalWage,
+  topShare:Math.max(...squad.map(s=>+s.wage||0))/totalWage}:null;
+ const targets={};
+ [...gaps.filter(g=>g.severity=='critical').map(g=>g.pos),...succession.map(s=>s.pos)].forEach(p=>{
+  if(!targets[p])targets[p]=pickTargets(p,squad,db,{level,avgAge})});
+ let health=100-gaps.filter(g=>g.severity=='critical').length*12-gaps.filter(g=>g.severity=='thin').length*2
+  -succession.length*4-overstocked.length*4-(avgAge>28?10:avgAge>27?5:0)-(squad.length<18?5:0);
+ health=Math.max(5,Math.min(99,Math.round(health)));
+ return{depth:Object.fromEntries(POS.map(p=>[p,depth[p].length])),gaps,succession,overstocked,
+  sells,pyramid,timeline,wageRisk,targets,avgAge,health,formation,level}}
+/* ---------- OCR ---------- */
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.style.background='#23863633'};
+drop.ondragleave=()=>drop.style.background='';
+drop.ondrop=e=>{e.preventDefault();drop.style.background='';handleFile(e.dataTransfer.files[0])};
+$('file').onchange=e=>handleFile(e.target.files[0]);
+async function handleFile(f){if(!f)return;
+ $('ocrStatus').textContent='🔎 Reading screenshot… (first run downloads the OCR engine, ~10s)';
+ try{const {data}=await Tesseract.recognize(f,'eng');
+  const found=extractSquad(data.text,OCR_DB);
+  if(found.length){squad=found;saveSquad();renderSquad();
+   $('ocrStatus').textContent=`✅ Found ${found.length} known players. Check positions/ages below, add anyone missing, then Analyze.`}
+  else $('ocrStatus').textContent='⚠️ No known players recognised. Add your players manually below — analysis still works for any squad.'}
+ catch(e){$('ocrStatus').textContent='⚠️ OCR failed ('+e.message+'). Add players manually below.'}}
+function loadDemo(){squad=[
+ {name:'Demo Keeper',pos:'GK',age:34,wage:90,value:8,contract:1},
+ {name:'Demo CB One',pos:'CB',age:31,wage:110,value:25,contract:2},
+ {name:'Demo CB Two',pos:'CB',age:27,wage:80,value:45,contract:3},
+ {name:'Demo CB Three',pos:'CB',age:22,wage:25,value:30,contract:4,hg:true},
+ {name:'Demo CB Four',pos:'CB',age:29,wage:95,value:20,contract:1},
+ {name:'Demo CB Five',pos:'CB',age:20,wage:8,value:12,contract:5,hg:true},
+ {name:'Demo LB',pos:'LB',age:26,wage:60,value:35,contract:3},
+ {name:'Demo RB',pos:'RB',age:33,wage:100,value:6,contract:1},
+ {name:'Demo DM',pos:'DM',age:30,wage:105,value:28,contract:2},
+ {name:'Demo CM One',pos:'CM',age:28,wage:120,value:55,contract:2},
+ {name:'Demo CM Two',pos:'CM',age:23,wage:40,value:48,contract:4},
+ {name:'Demo CM Three',pos:'CM',age:19,wage:6,value:15,contract:5,hg:true},
+ {name:'Demo AM',pos:'AM',age:21,wage:35,value:40,contract:4},
+ {name:'Demo LW',pos:'LW',age:24,wage:70,value:60,contract:3},
+ {name:'Demo RW',pos:'RW',age:30,wage:115,value:30,contract:2},
+ {name:'Demo ST',pos:'ST',age:27,wage:130,value:70,contract:3}];
+ saveSquad();renderSquad();analyze()}
+function saveSquad(){localStorage.setItem('fm27-squad',JSON.stringify(squad))}
+function renderSquad(){$('squadBody').innerHTML=squad.map((s,i)=>`<tr>
+ <td><input value="${(s.name||'').replace(/"/g,'&quot;')}" onchange="squad[${i}].name=this.value;saveSquad()"></td>
+ <td><select onchange="squad[${i}].pos=this.value;saveSquad()">${POS.map(p=>`<option ${p==s.pos?'selected':''}>${p}</option>`).join('')}</select></td>
+ <td><input type="number" value="${s.age}" onchange="squad[${i}].age=+this.value;saveSquad()"></td>
+ <td><input type="number" value="${s.wage||''}" placeholder="—" onchange="squad[${i}].wage=this.value?+this.value:undefined;saveSquad()"></td>
+ <td><input type="number" value="${s.value||''}" placeholder="—" onchange="squad[${i}].value=this.value?+this.value:undefined;saveSquad()"></td>
+ <td><input type="number" value="${s.contract??''}" placeholder="—" onchange="squad[${i}].contract=this.value?+this.value:undefined;saveSquad()"></td>
+ <td><input type="checkbox" ${s.hg?'checked':''} onchange="squad[${i}].hg=this.checked;saveSquad()"></td>
+ <td><button class="del" onclick="squad.splice(${i},1);saveSquad();renderSquad()">✕</button></td></tr>`).join('')}
+function addRow(){squad.push({name:'',pos:'CM',age:24});saveSquad();renderSquad()}
+function analyzeIf(){if(squad.length)analyze()}
+
+function buildReportText(r,squad,opts){
+ const L=[];L.push('⚽ FM27 Talent Hub — Squad Report');
+ L.push(`🏥 Health ${r.health}/100 · ${squad.length} players · avg age ${r.avgAge.toFixed(1)} · ${opts.formation} · ${LEVELS[opts.level].label}`);
+ const crit=r.gaps.filter(g=>g.severity=='critical'),thin=r.gaps.filter(g=>g.severity=='thin');
+ if(crit.length)L.push('\n🚨 Critical gaps: '+crit.map(g=>g.pos).join(', '));
+ if(thin.length)L.push('⚠️ Thin cover: '+thin.map(g=>g.pos).join(', '));
+ if(r.succession.length)L.push('🔮 Succession risks: '+r.succession.map(s=>`${s.pos} (${s.player.name}, ${s.player.age})`).join(', '));
+ const sell=r.sells.filter(s=>/Sell|Loan/.test(s.verdict));
+ if(sell.length){L.push('\n💰 Sell / loan verdicts:');sell.forEach(s=>L.push(`${s.verdict} ${s.player.name} (${s.player.pos}, ${s.player.age}) — score ${s.score}`))}
+ const keep=r.sells.filter(s=>s.verdict.includes('Keep'));
+ if(keep.length)L.push('✅ Keep core: '+keep.slice(0,8).map(s=>s.player.name).join(', '));
+ const tp=Object.entries(r.targets);
+ if(tp.length){L.push('\n🎯 Targets (two routes per need):');
+  tp.forEach(([pos,ts])=>ts.forEach(t=>L.push(t.p?`${pos} ${t.route}: ${t.p.name} (${t.p.club}, ${t.p.age}) ~£${t.p.valueM}m`:`${pos} ${t.route}`)))}
+ L.push('\n🗓️ This window: '+(crit.map(g=>'sign a '+g.pos).concat(r.sells.filter(s=>s.verdict.includes('Sell now')).map(s=>'sell '+s.player.name)).join(' · ')||'no emergencies'));
+ L.push('Next summer: '+(r.succession.map(s=>'succession at '+s.pos).concat(r.sells.filter(s=>s.verdict.includes('next summer')).map(s=>'sell '+s.player.name)).join(' · ')||'refresh one position'));
+ L.push('\n📸 Screenshot your squad, get your own report: FM27 Talent Hub (link coming soon)');
+ return L.join('\n')}
+let lastReport='';
+async function copyReport(){try{await navigator.clipboard.writeText(lastReport);alert('📋 Report copied — paste it in Discord/Telegram!')}catch(e){prompt('Copy your report:',lastReport)}}
+function downloadReport(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastReport],{type:'text/plain'}));a.download='fm27-squad-report.txt';a.click()}
+function analyze(){
+ if(!squad.length){$('report').innerHTML='<div class="empty">Add some players first 📸</div>';return}
+ const opts={formation:$('formation').value,level:$('level').value};
+ $('levelNote').textContent=LEVELS[opts.level].note;
+ const r=analyzeSquad(squad,DATA,opts);
+ const shape=FORMATIONS[opts.formation];
+ lastReport=buildReportText(r,squad,opts);
+ let h=`<h3>📋 Sporting director report</h3><div style="margin:10px 0"><button class="btn" onclick="copyReport()">📋 Copy report</button> <button class="btn2" onclick="downloadReport()">⬇️ Download .txt</button></div>
+ <div class="card" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+ <div><div class="health" style="color:${r.health>=75?'#3fb950':r.health>=50?'#d4a017':'#f85149'}">${r.health}</div><div class="small">squad health / 100</div></div>
+ <div class="small" style="flex:1;min-width:240px">${squad.length} players · average age ${r.avgAge.toFixed(1)} · ${opts.formation} · ${LEVELS[opts.level].label}<br>
+ ${r.gaps.filter(g=>g.severity=='critical').length} critical gap(s), ${r.succession.length} succession risk(s), ${r.sells.filter(s=>s.verdict.includes('Sell now')).length} sell-now verdict(s).
+ ${r.wageRisk?`<br>Wages entered: £${r.wageRisk.total}k/wk total · top earner ${Math.round(r.wageRisk.topShare*100)}% · 30+ players take ${Math.round(r.wageRisk.veteranShare*100)}%${r.wageRisk.veteranShare>0.35?' ⚠️ wage bill ageing faster than the team':''}`:'<br>Add wages to unlock wage-trap detection.'}</div></div>`;
+ h+='<h3>Age pyramid <span class="small">(ideal: heavy 21-28, thin at both ends)</span></h3>'+
+  Object.entries(r.pyramid).map(([k,n])=>`<div class="bar-row"><span class="lbl">${k}</span><div class="bar-track"><div class="bar-fill" style="width:${squad.length?n/squad.length*100:0}%;background:${k.includes('32')?'#f85149':k.includes('29')?'#d4a017':'#3fb950'}"></div></div><b>${n}</b></div>`).join('');
+ h+='<h3>Depth vs formation</h3><div class="depth">'+POS.filter(p=>shape[p]).map(p=>{
+  const n=r.depth[p],need=shape[p],cls=n<need?'bad':n<need*2?'warn':n>need*2+1?'warn':'good';
+  return `<div class="dcard ${cls}"><b>${n}</b><br>${p} <span class="small">(${need} start)</span><br><span class="small">${n<need?'❌ short':n<need*2?'⚠️ no backup':n>need*2+1?'⚠️ overstocked':'✅ two-deep'}</span></div>`}).join('')+'</div>';
+ const needPos=[...r.gaps.filter(g=>g.severity=='critical').map(g=>({pos:g.pos,why:g.why,tag:'🚨 Fix now'})),
+  ...r.succession.map(s=>({pos:s.pos,why:s.why,tag:'🔮 Succession'}))];
+ const thin=r.gaps.filter(g=>g.severity=='thin');
+ if(thin.length)h+=`<div class="card" style="margin:10px 0">⚠️ <b>Thin cover</b> (starter OK, backup weak): ${thin.map(g=>g.pos).join(', ')} — fix with one versatile squad player or a loan, not five signings. Panic-buying depth is how wage bills die.</div>`;
+ if(needPos.length){h+='<h3>🎯 Transfer priorities — two routes per need</h3>';
+  for(const nd of needPos){h+=`<div class="card" style="margin:10px 0"><div class="name">${nd.tag} · ${nd.pos}</div><div class="small">${nd.why}</div>`;
+   (r.targets[nd.pos]||[]).forEach(t=>{if(!t.p){h+=`<div style="margin-top:12px">${t.route}<br><span class="small">Profile: ${t.archetype}. ${t.why}</span></div>`;return}h+=`<div style="margin-top:12px">${t.route}: <b>${t.p.name}</b> (${t.p.club}, ${t.p.age}) <span class="chip">~£${t.p.valueM}m</span>${t.p.pa?` <span class="chip">PA ${t.p.pa}</span>`:''}${t.p.ca?` <span class="chip">CA ${t.p.ca}</span>`:''}<br><span class="small">Profile: ${t.archetype} — scout for this type. ${t.why}</span></div>`});
+   h+='</div>'}}
+ h+='<h3>💰 Sell / keep verdicts <span class="small">(every player, scored like a sporting director)</span></h3>'+
+  r.sells.map(s=>`<div class="card" style="margin:8px 0"><span class="verdict">${s.verdict}</span> <b>${s.player.name}</b> (${s.player.pos}, ${s.player.age}${s.player.value?', ~£'+s.player.value+'m':''}) <span class="chip">sell score ${s.score}</span><div class="small" style="margin-top:6px">${s.reasons.join('. ')}.</div></div>`).join('');
+ h+='<h3>🔮 Succession timeline</h3>'+r.timeline.map(t=>
+  `<div class="card" style="margin:8px 0"><b>In ${t.years} year${t.years>1?'s':''}</b> past their position peak: ${t.players.length?t.players.map(s=>`${s.name} (${s.pos}, ${+s.age+t.years})`).join(', '):'nobody — clean runway ✅'}</div>`).join('');
+ h+='<h3>🗓️ Window plan</h3><div class="card">'+
+  `<b>This window:</b> ${r.gaps.filter(g=>g.severity=='critical').map(g=>'sign a '+g.pos).concat(r.sells.filter(s=>s.verdict.includes('Sell now')).map(s=>'sell '+s.player.name)).join(' · ')||'no emergencies — opportunistic only'}<br>`+
+  `<b>Next summer:</b> ${r.succession.map(s=>'succession at '+s.pos).concat(r.sells.filter(s=>s.verdict.includes('next summer')).map(s=>'sell '+s.player.name+' at peak')).join(' · ')||'refresh one position, sell one peak asset'}<br>`+
+  `<b>Monitor:</b> ${r.sells.filter(s=>s.verdict.includes('Monitor')).map(s=>s.player.name).join(', ')||'contracts of prime-age starters — extend before final 2 years'}</div>`;
+ $('report').innerHTML=h;$('report').scrollIntoView({behavior:'smooth'})}
+/* ---------- wonderkids ---------- */
+function toggleStar(name){stars=stars.includes(name)?stars.filter(x=>x!=name):[...stars,name];
+ localStorage.setItem('fm27-stars',JSON.stringify(stars));render()}
+function render(){
+ let list=DATA.filter(p=>{const q=$('q').value.toLowerCase();
+  return(!q||p.name.toLowerCase().includes(q)||p.club.toLowerCase().includes(q))
+  &&(!$('pos').value||p.pos==$('pos').value)&&p.valueM<=+$('val').value
+  &&(!$('onlyStar').checked||stars.includes(p.name))});
+ const s=$('sort').value;
+ list.sort((a,b)=>s=='value'?b.valueM-a.valueM:s=='age'?a.age-b.age:(b.ca||0)-(a.ca||0));
+ $('grid').innerHTML=list.length?list.map(p=>`<div class="card">
+  <div style="display:flex;justify-content:space-between"><div><div class="name">${p.name}</div>
+  <div class="club">${p.club}</div></div>
+  <button class="del" style="color:${stars.includes(p.name)?'#f5c542':'#484f58'};font-size:22px" onclick="toggleStar('${p.name.replace(/'/g,"\\'")}')">★</button></div>
+  <div class="meta"><span class="chip">${p.pos}</span><span class="chip">Age ${p.age}</span>
+  <span class="chip">~£${p.valueM}m</span>${p.ca?`<span class="chip">CA ${p.ca}</span>`:''}
+  ${p.pa?`<span class="chip">PA ${p.pa}</span>`:''}</div></div>`).join('')
+ :'<div class="empty">No players match.</div>'}
+/* ---------- academies & my academy ---------- */
+function renderAc(){const c=$('acClub').value;
+ $('acgrid').innerHTML=ACAD.filter(a=>!c||a.club==c).map(a=>`<div class="card">
+ <div class="name">${a.name}</div><div class="club">${a.academy} → ${a.now}</div>
+ <div class="meta"><span class="chip">${a.pos}</span><span class="chip">Age ${a.age}</span></div>
+ <div class="small" style="margin-top:10px">${a.note}</div></div>`).join('')}
+function addAcademy(){const n=$('aName').value.trim();if(!n)return alert('Name first');
+ academy.push({name:n,age:$('aAge').value||'?',pos:$('aPos').value,stage:$('aStage').value,stars:$('aStars').value,note:$('aNote').value});
+ localStorage.setItem('fm27-academy',JSON.stringify(academy));renderA()}
+function renderA(){$('agrid').innerHTML=academy.length?academy.map((p,i)=>`<div class="card">
+ <div style="display:flex;justify-content:space-between"><div><div class="name">${p.name}</div>
+ <div class="club">${p.stage}</div></div><button class="del" onclick="academy.splice(${i},1);localStorage.setItem('fm27-academy',JSON.stringify(academy));renderA()">✕</button></div>
+ <div class="meta"><span class="chip">${p.pos}</span><span class="chip">Age ${p.age}</span>
+ ${p.stars?`<span class="chip">★ ${p.stars}</span>`:''}</div>
+ ${p.note?`<div class="small" style="margin-top:10px">${p.note}</div>`:''}</div>`).join('')
+ :'<div class="empty">Your academy is empty 🎓</div>'}
+renderSquad();render();
+</script></body></html>
