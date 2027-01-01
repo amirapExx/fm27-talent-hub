@@ -10,7 +10,7 @@ report, and plan your first window.
 
 Open it at https://amirapexx.github.io/fm27-talent-hub/save-start.html — or
 download [`save-start.html`](save-start.html) and use it **fully offline**:
-one 6.7 MB file with the database and OCR embedded, zero network requests.
+one 5.8 MB file with the database and OCR embedded, zero network requests.
 
 - **3,995 players, 164 clubs** — Premier League, Championship, La Liga,
   Bundesliga, Serie A, Ligue 1, Eredivisie, plus 26 extra teams (Porto,
