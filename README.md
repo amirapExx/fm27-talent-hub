@@ -1,7 +1,40 @@
 # ⚽ FM27 Talent Hub
 
-A single-file talent hub for **Football Manager 2027** — led by the
-**Squad Analyzer**: screenshot your squad, get a sporting-director report.
+A talent hub for **Football Manager 2027** — led by the **Save-Start Tool**
+and the **Squad Analyzer**: screenshot your squad, get a sporting-director
+report, and plan your first window.
+
+**Live:** https://amirapexx.github.io/fm27-talent-hub/
+
+## 🚀 Save-Start Tool (new, 1 January 2027)
+
+Open it at https://amirapexx.github.io/fm27-talent-hub/save-start.html — or
+download [`save-start.html`](save-start.html) and use it **fully offline**:
+one 6.7 MB file with the database and OCR embedded, zero network requests.
+
+- **3,995 players, 164 clubs** — Premier League, Championship, La Liga,
+  Bundesliga, Serie A, Ligue 1, Eredivisie, plus 26 extra teams (Porto,
+  Celtic, Galatasaray, Inter Miami, Flamengo, River Plate…). Raw data in
+  [`players-db.json`](players-db.json).
+- **Screenshot squad import** — upload your squad screen (tested on a real
+  Liverpool save, Spanish UI: 21/21 rows read, 17 matched to the database;
+  upload a second scrolled screenshot for the rest). Every player gets a
+  future verdict — Keep / Keep—core / Keep—develop / Loan out / Renew now /
+  Sell / Replace soon — from age, CA/PA, contract end, wage, value and depth.
+- **Sell surplus players** with reasons and estimated income; young high-PA
+  players are protected with loan suggestions instead.
+- **Best XI + backup per position** for 4-2-3-1, 4-3-3, 4-4-2 and 3-5-2,
+  with the CA drop to each backup.
+- **Buy suggestions for weak positions** — weakest spots vs league average,
+  upgrade targets within your budget, sorted by value.
+- **Cheap wonderkids** — U21, budget and position filters, ranked by PA per €m.
+- **Full database search & filters** — name, club, league, position, age,
+  CA/PA, value.
+
+Data honesty: CA/PA are real FM27 data for 3,243/3,995 players (81.2%,
+FMInside + FM27Database, checked 1 January 2027); the rest are estimates
+marked `*` in the tool. Values are modeled from CA/PA/age/league to sit on
+the in-game scale — close, not exact asking prices, which vary per save.
 
 ## 🔍 Squad Analyzer (the headline)
 
